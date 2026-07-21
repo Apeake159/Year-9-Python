@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Python Trials: A GCSE Computer Science Challenge</title>
+<style>
+  :root{
+    --bg-editor:#1e1e1e;
+    --bg-panel:#252526;
+    --bg-panel-raised:#2d2d30;
+    --bg-inset:#181818;
+    --text:#d4d4d4;
+    --muted:#9099a3;
+    --line:#3c3c3f;
+    --kw:#569CD6;
+    --str:#CE9178;
+    --num:#B5CEA8;
+    --fn:#DCDCAA;
+    --cm:#6A9955;
+    --accent:#FFD43B;
+    --accent2:#4B8BBE;
+    --success:#89D185;
+    --error:#F14C4C;
+    --font-code:'Consolas','Courier New',ui-monospace,monospace;
+    --font-body:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-display:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background-color:var(--bg-editor);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(75,139,190,0.12), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(255,212,59,0.08), transparent 45%);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.5;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:20px 18px 60px;}
+
+  header.top{padding:6px 0 18px;}
+  header.top h1{
+    font-family:var(--font-display); font-size:26px; font-weight:800; margin:0 0 4px;
+    color:var(--text);
+  }
+  header.top h1 .py{color:var(--accent);}
+  header.top .sub{color:var(--muted); font-size:13.5px;}
+
+  .progress-bar-outer{
+    height:8px; background:var(--bg-inset); border-radius:5px; overflow:hidden;
+    margin:14px 0 4px; border:1px solid var(--line);
+  }
+  .progress-bar-inner{
+    height:100%; background:linear-gradient(90deg, var(--accent2), var(--accent));
+    width:0%; transition:width .4s ease;
+  }
+  .progress-label{font-size:11.5px; color:var(--muted); text-align:right;}
+
+  .save-bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px;
+    padding-top:12px; border-top:1px solid var(--line);
+  }
+  .save-note{font-size:12px; color:var(--muted);}
+  .btn-small{padding:6px 12px; font-size:12px;}
+  .save-panel{
+    margin-top:12px; padding:14px 16px; background:var(--bg-panel); border:1.5px solid var(--line);
+    border-radius:8px;
+  }
+  .save-code-box{
+    width:100%; font-family:var(--font-code); font-size:12.5px; background:var(--bg-inset);
+    color:var(--text); border:1.5px solid var(--line); border-radius:5px; padding:10px;
+    resize:vertical;
+  }
+  .restore-banner{
+    background:#1c3a2f; border:1.5px solid var(--success); color:var(--success);
+    border-radius:6px; padding:10px 14px; font-size:13px; margin:0 0 16px; display:none;
+  }
+  .lock-toast{
+    background:#3a2f14; border:1.5px solid var(--accent); color:var(--accent);
+    border-radius:6px; padding:10px 14px; font-size:13px; margin:0 0 16px; display:none;
+  }
+
+  .tab.locked{opacity:0.5; cursor:not-allowed;}
+  .tab.locked:hover{color:var(--muted); border-color:var(--line);}
+  .lock-icon{font-size:11px;}
+
+  .level-card.locked{opacity:0.55; cursor:not-allowed;}
+  .level-card.locked:hover{border-color:var(--line); transform:none;}
+  .level-card.locked .lc-status{color:var(--accent);}
+
+  /* CODE LAB */
+  .code-editor{
+    width:100%; min-height:130px; font-family:var(--font-code); font-size:13.5px;
+    background:var(--bg-inset); color:var(--text); border:1.5px solid var(--line);
+    border-radius:6px; padding:12px 14px; resize:vertical; line-height:1.6;
+    tab-size:4; -moz-tab-size:4;
+  }
+  .code-editor:focus-visible{outline:2px solid var(--accent2); outline-offset:1px;}
+  .code-toolbar{display:flex; gap:8px; margin:10px 0;}
+  .code-console{
+    font-family:var(--font-code); font-size:13px; background:#0c0c0c; color:#d4d4d4;
+    border:1.5px solid var(--line); border-radius:6px; padding:12px 14px; margin-top:10px;
+    white-space:pre-wrap; word-break:break-word; min-height:24px; max-height:220px; overflow-y:auto;
+  }
+  .code-console.error{color:#F14C4C; border-color:var(--error);}
+  .code-console .placeholder{color:var(--muted); font-style:italic;}
+  .code-lab-warning{
+    background:#3a2f14; border:1.5px solid var(--accent); color:var(--accent);
+    border-radius:6px; padding:10px 14px; font-size:12.5px; margin-bottom:16px; display:none;
+  }
+
+  nav.tabs{
+    display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 22px;
+    border-bottom:2px solid var(--line); padding-bottom:10px;
+  }
+  .tab{
+    font-family:var(--font-body); font-size:13px; font-weight:600;
+    background:var(--bg-panel); color:var(--muted); border:1.5px solid var(--line);
+    border-radius:6px; padding:8px 13px; cursor:pointer; transition:all .12s ease;
+    display:flex; align-items:center; gap:6px;
+  }
+  .tab:hover{color:var(--text); border-color:var(--accent2);}
+  .tab.active{background:var(--accent2); color:#fff; border-color:var(--accent2);}
+  .tab .check{color:var(--success); font-weight:900;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .panel{
+    background:var(--bg-panel); border:1.5px solid var(--line); border-radius:8px;
+    padding:26px; margin-bottom:20px;
+  }
+  .panel h2{font-family:var(--font-display); font-size:20px; margin:0 0 12px; color:var(--text);}
+  .panel h3{font-family:var(--font-display); font-size:15px; margin:22px 0 8px; color:var(--accent);}
+  .kicker{
+    font-size:11px; text-transform:uppercase; letter-spacing:0.08em; font-weight:700;
+    color:var(--accent2); margin:0 0 6px;
+  }
+  .flavor{color:var(--text); font-size:14.5px; margin:0 0 14px; line-height:1.6;}
+  .flavor.muted{color:var(--muted); font-size:13px;}
+
+  .spec-tag{
+    display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.04em; background:var(--bg-inset); color:var(--accent);
+    border:1px solid var(--accent2); border-radius:4px; padding:3px 8px; margin-bottom:12px;
+  }
+
+  /* CODE BLOCKS */
+  .code-block{
+    font-family:var(--font-code); font-size:13.5px; background:var(--bg-inset);
+    border:1.5px solid var(--line); border-radius:6px; padding:14px 16px;
+    margin:14px 0; line-height:1.7; overflow-x:auto; white-space:pre;
+  }
+  .code-block .ln{color:#5a5a5a; display:inline-block; width:22px; user-select:none;}
+  .kw{color:var(--kw); font-weight:600;}
+  .str{color:var(--str);}
+  .num{color:var(--num);}
+  .fn{color:var(--fn);}
+  .cm{color:var(--cm); font-style:italic;}
+
+  /* GENERIC BUTTONS */
+  .btn{
+    font-family:var(--font-body); font-size:13px; font-weight:700; cursor:pointer;
+    border-radius:6px; padding:9px 16px; border:1.5px solid transparent; transition:all .12s ease;
+  }
+  .btn-primary{background:var(--accent2); color:#fff;}
+  .btn-primary:hover{background:#5a9bd4;}
+  .btn-secondary{background:transparent; color:var(--accent); border-color:var(--accent);}
+  .btn-secondary:hover{background:rgba(255,212,59,0.08);}
+
+  .ans-input{
+    font-family:var(--font-code); font-size:14px; background:var(--bg-inset); color:var(--text);
+    border:1.5px solid var(--line); border-radius:5px; padding:9px 12px; margin-right:8px;
+    min-width:200px;
+  }
+  .ans-input:focus-visible{outline:2px solid var(--accent2); outline-offset:1px;}
+  .ans-input.correct{border-color:var(--success); background:#1c3a2f;}
+  .ans-input.incorrect{border-color:var(--error); background:#3a1c1c;}
+
+  .result-msg{margin-top:10px; font-size:13.5px; font-weight:600; min-height:18px;}
+  .result-msg.good{color:var(--success);}
+  .result-msg.bad{color:var(--error);}
+
+  .challenge{
+    border-top:1px dashed var(--line); padding-top:18px; margin-top:18px;
+  }
+  .challenge:first-of-type{border-top:none; padding-top:0; margin-top:0;}
+  .challenge-label{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:6px;}
+
+  /* REORDER WIDGET */
+  .line-pile{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .line-slots{display:flex; flex-direction:column; gap:8px; margin:12px 0; min-height:20px;}
+  .code-line{
+    font-family:var(--font-code); font-size:13.5px; background:var(--bg-panel-raised);
+    border:1.5px solid var(--line); border-radius:5px; padding:9px 12px; cursor:pointer;
+    user-select:none; transition:all .1s ease;
+  }
+  .code-line:hover{border-color:var(--accent2);}
+  .code-line.slot-empty{
+    background:var(--bg-inset); border-style:dashed; color:var(--muted); font-style:italic;
+    cursor:default; font-family:var(--font-body); font-size:12.5px;
+  }
+  .code-line .ln{color:#5a5a5a; margin-right:8px;}
+
+  /* MULTIPLE CHOICE */
+  .mc-options{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .mc-option{
+    text-align:left; font-family:var(--font-body); font-size:13.5px;
+    background:var(--bg-panel-raised); color:var(--text); border:1.5px solid var(--line);
+    border-radius:6px; padding:10px 14px; cursor:pointer; transition:all .1s ease;
+  }
+  .mc-option:hover{border-color:var(--accent2);}
+  .mc-option.selected{border-color:var(--accent2); background:#2a3a4a;}
+  .mc-option.correct{border-color:var(--success); background:#1c3a2f;}
+  .mc-option.incorrect{border-color:var(--error); background:#3a1c1c;}
+
+  /* SORTER */
+  .sorter-pool{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; min-height:40px;}
+  .sorter-chip{
+    font-family:var(--font-code); font-size:13px; background:var(--bg-panel-raised);
+    border:1.5px solid var(--line); border-radius:16px; padding:7px 14px; cursor:pointer;
+    user-select:none; transition:all .1s ease;
+  }
+  .sorter-chip:hover{border-color:var(--accent2);}
+  .sorter-chip.bin-valid{border-color:var(--success); background:#1c3a2f;}
+  .sorter-chip.bin-invalid{border-color:var(--error); background:#3a1c1c;}
+  .sorter-bins{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  .sorter-bin{
+    background:var(--bg-inset); border:1.5px dashed var(--line); border-radius:6px;
+    padding:10px; min-height:60px;
+  }
+  .sorter-bin h4{margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
+  .sorter-bin.target-valid h4{color:var(--success);}
+  .sorter-bin.target-invalid h4{color:var(--error);}
+  .sorter-bin .sorter-chip{display:inline-block; margin:3px;}
+
+  /* TRACE TABLE */
+  .trace-table{border-collapse:collapse; margin:14px 0; font-family:var(--font-code); font-size:13px;}
+  .trace-table th, .trace-table td{
+    border:1px solid var(--line); padding:7px 10px; text-align:center;
+  }
+  .trace-table th{background:var(--bg-panel-raised); color:var(--accent); font-weight:700;}
+  .trace-table td.fixed{background:var(--bg-inset); color:var(--muted);}
+  .trace-table input{
+    width:52px; font-family:var(--font-code); font-size:13px; text-align:center;
+    background:var(--bg-inset); color:var(--text); border:1.5px solid var(--line); border-radius:4px;
+    padding:4px;
+  }
+  .trace-table input.correct{border-color:var(--success); background:#1c3a2f;}
+  .trace-table input.incorrect{border-color:var(--error); background:#3a1c1c;}
+
+  /* HOME / LEVEL CARDS */
+  .level-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:18px;}
+  @media (max-width:640px){ .level-grid{grid-template-columns:1fr;} .sorter-bins{grid-template-columns:1fr;} }
+  .level-card{
+    background:var(--bg-panel-raised); border:1.5px solid var(--line); border-radius:8px;
+    padding:16px 18px; cursor:pointer; transition:all .12s ease;
+  }
+  .level-card:hover{border-color:var(--accent2); transform:translateY(-2px);}
+  .level-card .lc-num{font-size:11px; font-weight:800; color:var(--accent2); text-transform:uppercase; letter-spacing:.06em;}
+  .level-card h3{margin:6px 0 4px; font-size:16px; color:var(--text);}
+  .level-card p{margin:0; font-size:12.5px; color:var(--muted);}
+  .level-card .lc-status{margin-top:10px; font-size:11.5px; font-weight:700; color:var(--muted);}
+  .level-card.done .lc-status{color:var(--success);}
+
+  details.answer-key{margin-top:8px;}
+  details.answer-key summary{cursor:pointer; color:var(--accent2); font-weight:700; font-size:13.5px;}
+  details.answer-key table{border-collapse:collapse; margin-top:12px; font-size:13px; width:100%;}
+  details.answer-key td{border:1px solid var(--line); padding:7px 10px;}
+  details.answer-key td:first-child{color:var(--muted); width:45%;}
+
+  .spec-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0;}
+  @media (max-width:640px){ .spec-grid{grid-template-columns:1fr;} }
+  .spec-item{background:var(--bg-panel-raised); border:1px solid var(--line); border-radius:6px; padding:10px 12px; font-size:12.5px;}
+  .spec-item b{color:var(--accent);}
+</style>
+
+<!-- Skulpt: an in-browser Python (3-mode) interpreter used only by the Code Lab trial.
+     Loaded from a public CDN, so the Code Lab trial needs an internet connection
+     on first load; every other part of this page works fully offline. -->
+<script src="https://cdn.jsdelivr.net/gh/skulpt/skulpt-dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/skulpt/skulpt-dist/skulpt-stdlib.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1><span class="py">&gt;&gt;&gt;</span> The Python Trials</h1>
+    <div class="sub">A GCSE Computer Science Challenge &middot; Sequencing &middot; Variables &middot; Selection &middot; Iteration</div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progress-bar"></div></div>
+    <div class="progress-label" id="progress-label">0 of 41 challenges complete</div>
+
+    <div class="save-bar">
+      <span class="save-note" id="save-note">Progress saves automatically in this browser.</span>
+      <button class="btn btn-secondary btn-small" id="btn-open-save" type="button">Get a Save Code</button>
+      <button class="btn btn-secondary btn-small" id="btn-open-load" type="button">Enter a Save Code</button>
+      <button class="btn btn-secondary btn-small" id="btn-reset-progress" type="button">Reset Progress</button>
+    </div>
+
+    <div class="save-panel" id="save-panel" style="display:none;">
+      <p class="flavor" style="margin:0 0 8px;">This represents exactly which challenges you've completed. Either
+      download it as a file, or copy the text code below &mdash; a note, an email to yourself, a Google Doc &mdash;
+      and bring it back on any device to pick up where you left off.</p>
+      <button class="btn btn-primary btn-small" id="btn-download-file" type="button">Download Save File</button>
+      <span class="result-msg" id="download-result" style="display:inline-block; margin-left:8px;"></span>
+      <p class="flavor" style="margin:14px 0 6px; font-size:12px; color:var(--muted);">or copy this text code instead:</p>
+      <textarea class="save-code-box" id="save-code-output" readonly rows="3"></textarea>
+      <div style="margin-top:8px;">
+        <button class="btn btn-secondary btn-small" id="btn-copy-code" type="button">Copy to Clipboard</button>
+        <span class="result-msg" id="copy-result" style="display:inline-block; margin-left:8px;"></span>
+      </div>
+    </div>
+
+    <div class="save-panel" id="load-panel" style="display:none;">
+      <p class="flavor" style="margin:0 0 8px;">Upload a save file, or paste a text code you generated earlier.
+      This adds to whatever you've already done here &mdash; it won't un-complete anything.</p>
+      <input type="file" id="load-file-input" accept=".json,application/json" style="display:none;">
+      <button class="btn btn-primary btn-small" id="btn-upload-file" type="button">Upload Save File</button>
+      <span class="result-msg" id="upload-result" style="display:inline-block; margin-left:8px;"></span>
+      <p class="flavor" style="margin:14px 0 6px; font-size:12px; color:var(--muted);">or paste a text code instead:</p>
+      <textarea class="save-code-box" id="load-code-input" rows="3" placeholder="Paste your save code here"></textarea>
+      <div style="margin-top:8px;">
+        <button class="btn btn-secondary btn-small" id="btn-load-code" type="button">Load Progress</button>
+        <span class="result-msg" id="load-result" style="display:inline-block; margin-left:8px;"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="restore-banner" id="restore-banner"></div>
+  <div class="lock-toast" id="lock-toast"></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="home" type="button">Home</button>
+    <button class="tab" data-view="seq" type="button">1. Sequencing</button>
+    <button class="tab" data-view="var" type="button">2. Variables</button>
+    <button class="tab" data-view="sel" type="button">3. Selection</button>
+    <button class="tab" data-view="iter" type="button">4. Iteration</button>
+    <button class="tab" data-view="final" type="button">Final Challenge</button>
+    <button class="tab" data-view="code" type="button">5. Code Lab</button>
+    <button class="tab" data-view="teacher" type="button">Teacher Notes</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home" data-view="home">
+    <div class="panel">
+      <p class="kicker">Welcome</p>
+      <h2>Four Trials Stand Between You and a Working Program</h2>
+      <p class="flavor">
+        Each trial covers one core idea from the GCSE Computer Science programming
+        strand. Read the code like a Python interpreter would &mdash; one line at a
+        time, top to bottom &mdash; and work out what actually happens. No installs,
+        no setup: every snippet here has already been run for real to check the
+        answers are exactly right.
+      </p>
+      <div class="level-grid" id="level-grid"></div>
+    </div>
+  </section>
+
+  <!-- SEQUENCING -->
+  <section class="view" id="view-seq" data-view="seq">
+    <div class="panel">
+      <p class="kicker">Trial 1</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1 &mdash; Programming Fundamentals: Sequence</div>
+      <h2>Order Matters</h2>
+      <p class="flavor">
+        Python runs a program one statement at a time, top to bottom, in exactly the
+        order it's written. Nothing runs early, nothing runs out of turn &mdash; and
+        a variable has to exist (been assigned a value) <em>before</em> any line that
+        uses it, or the program crashes with a <code>NameError</code>.
+      </p>
+
+      <div class="challenge" id="seq-c1">
+        <div class="challenge-label">Challenge 1 &middot; Rebuild the program</div>
+        <p class="flavor">These four lines are a working program, just scrambled. Click them into the
+        correct order below, then work out what it would print.</p>
+        <div id="seq1-widget"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does the correctly-ordered program print?</p>
+        <input class="ans-input" id="seq1-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="seq1-check" type="button">Check</button>
+        <div class="result-msg" id="seq1-result"></div>
+      </div>
+
+      <div class="challenge" id="seq-c2">
+        <div class="challenge-label">Challenge 2 &middot; Rebuild the program</div>
+        <p class="flavor">Same idea, one line trickier &mdash; this one prints two things separated by a comma.</p>
+        <div id="seq2-widget"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does the correctly-ordered program print?</p>
+        <input class="ans-input" id="seq2-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="seq2-check" type="button">Check</button>
+        <div class="result-msg" id="seq2-result"></div>
+      </div>
+
+      <div class="challenge" id="seq-c3">
+        <div class="challenge-label">Challenge 3 &middot; What actually happens?</div>
+        <div class="code-block" id="seq3-code"></div>
+        <div class="mc-options" id="seq3-widget"></div>
+        <div class="result-msg" id="seq3-result"></div>
+      </div>
+
+      <div class="challenge" id="seq-c4">
+        <div class="challenge-label">Challenge 4 &middot; Build the calculation</div>
+        <p class="flavor">Each value has to exist before it's used in the next line. Click these four
+        lines into the order that correctly calculates the perimeter of a rectangle.</p>
+        <div id="seq4-widget"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does the correctly-ordered program print?</p>
+        <input class="ans-input" id="seq4-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="seq4-check" type="button">Check</button>
+        <div class="result-msg" id="seq4-result"></div>
+      </div>
+
+      <div class="challenge" id="seq-c5">
+        <div class="challenge-label">Challenge 5 &middot; Prints happen exactly when Python reaches them</div>
+        <p class="flavor">A <code>print()</code> statement shows the value a variable holds <em>at that
+        exact moment</em> &mdash; not its final value at the end of the program.</p>
+        <div class="code-block" id="seq5-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">List everything this program prints, in order, separated by commas.</p>
+        <input class="ans-input" id="seq5-answer" placeholder="e.g. 1,2,3" autocomplete="off">
+        <button class="btn btn-primary" id="seq5-check" type="button">Check</button>
+        <div class="result-msg" id="seq5-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VARIABLES -->
+  <section class="view" id="view-var" data-view="var">
+    <div class="panel">
+      <p class="kicker">Trial 2</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1 (variables, constants, operators, inputs/outputs) &amp; 2.2.2 (data types, casting)</div>
+      <h2>What's In the Box?</h2>
+      <p class="flavor">
+        A variable is a named box that holds a value. Assigning it with <code>=</code>
+        doesn't create an equation &mdash; it copies the value on the right into the
+        box on the left, replacing whatever was there before. Get the data type wrong
+        (mixing text and numbers) and Python won't guess what you meant &mdash; it crashes.
+      </p>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 1 &middot; Trace it</div>
+        <div class="code-block" id="var1-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var1-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var1-check" type="button">Check</button>
+        <div class="result-msg" id="var1-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 2 &middot; String concatenation</div>
+        <div class="code-block" id="var2-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var2-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var2-check" type="button">Check</button>
+        <div class="result-msg" id="var2-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 3 &middot; Integer division <code>//</code></div>
+        <div class="code-block" id="var3-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;"><code>//</code> divides and throws away the remainder. What does this print?</p>
+        <input class="ans-input" id="var3-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var3-check" type="button">Check</button>
+        <div class="result-msg" id="var3-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 4 &middot; Modulus <code>%</code></div>
+        <div class="code-block" id="var4-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;"><code>%</code> gives you <em>only</em> the remainder. What does this print?</p>
+        <input class="ans-input" id="var4-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var4-check" type="button">Check</button>
+        <div class="result-msg" id="var4-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 5 &middot; Mixing types</div>
+        <div class="code-block" id="var5-code"></div>
+        <div class="mc-options" id="var5-widget"></div>
+        <div class="result-msg" id="var5-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 6 &middot; Valid variable names</div>
+        <p class="flavor">Python variable names can't start with a digit, can't contain spaces
+        or most symbols, and can't be one of Python's reserved keywords. Sort each name below.</p>
+        <div id="var6-widget"></div>
+        <button class="btn btn-primary" id="var6-check" type="button" style="margin-top:10px;">Check Sorting</button>
+        <div class="result-msg" id="var6-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 7 &middot; Division always gives a float</div>
+        <p class="flavor">In Python, <code>/</code> (regular division) <em>always</em> returns a
+        float, even when the numbers divide evenly &mdash; only <code>//</code> gives you an int back.</p>
+        <div class="code-block" id="var7-code"></div>
+        <div class="mc-options" id="var7-widget"></div>
+        <div class="result-msg" id="var7-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 8 &middot; Copying a value, not linking it</div>
+        <p class="flavor">When you write <code>y = x</code>, Python copies the value <code>x</code>
+        holds right now into <code>y</code>. They are not permanently connected &mdash; changing
+        <code>x</code> afterwards does not change <code>y</code>.</p>
+        <div class="code-block" id="var8-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var8-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var8-check" type="button">Check</button>
+        <div class="result-msg" id="var8-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 9 &middot; Comparisons are values too</div>
+        <p class="flavor">A comparison like <code>a &gt; b</code> doesn't just control an
+        <code>if</code> statement &mdash; it produces a real Boolean value, <code>True</code> or
+        <code>False</code>, that you can store in a variable just like any other.</p>
+        <div class="code-block" id="var9-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var9-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var9-check" type="button">Check</button>
+        <div class="result-msg" id="var9-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 10 &middot; Fixing the type error with casting</div>
+        <p class="flavor">This is the fix for the crash back in Challenge 5 &mdash; <code>int()</code>
+        converts a string of digits into a real number so it can be used in arithmetic.</p>
+        <div class="code-block" id="var10-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var10-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var10-check" type="button">Check</button>
+        <div class="result-msg" id="var10-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 11 &middot; Constants</div>
+        <p class="flavor">A <b>constant</b> is a value that isn't meant to change while the program
+        runs. Python has no special keyword for this &mdash; by convention (and on the exam), constants
+        are just written in <code>ALL_CAPS</code> so anyone reading the code knows not to reassign them.</p>
+        <div class="code-block" id="var11-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var11-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var11-check" type="button">Check</button>
+        <div class="result-msg" id="var11-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 12 &middot; Exponents: a real exam trap</div>
+        <p class="flavor">The GCSE exam reference language uses <code>^</code> for "to the power of".
+        Real Python does <b>not</b> &mdash; it uses <code>**</code>. In real Python, <code>^</code> is a
+        completely different operator (bitwise XOR), so using it for powers by mistake won't crash your
+        program, it'll just silently give you the wrong number.</p>
+        <div class="code-block" id="var12-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="var12-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var12-check" type="button">Check</button>
+        <div class="result-msg" id="var12-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 13 &middot; Inputs</div>
+        <p class="flavor"><code>input()</code> pauses the program and waits for the user to type
+        something, then hands back whatever they typed (always as a string) so it can be stored in a
+        variable.</p>
+        <div class="code-block" id="var13-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">Assume the user types <code>Ada</code> and presses
+        enter. What does this print?</p>
+        <input class="ans-input" id="var13-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="var13-check" type="button">Check</button>
+        <div class="result-msg" id="var13-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTION -->
+  <section class="view" id="view-sel" data-view="sel">
+    <div class="panel">
+      <p class="kicker">Trial 3</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1 &mdash; Programming Fundamentals: Selection, Boolean Operators (AND/OR/NOT)</div>
+      <h2>Choosing a Path</h2>
+      <p class="flavor">
+        An <code>if</code> statement only runs its indented block when the condition
+        is <code>True</code>. Python checks each <code>elif</code> in order and stops
+        at the first one that matches &mdash; everything after that is skipped, even
+        if it would also have been true.
+      </p>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 1 &middot; Trace it</div>
+        <div class="code-block" id="sel1-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="sel1-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel1-check" type="button">Check</button>
+        <div class="result-msg" id="sel1-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 2 &middot; elif chains stop at the first match</div>
+        <div class="code-block" id="sel2-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="sel2-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel2-check" type="button">Check</button>
+        <div class="result-msg" id="sel2-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 3 &middot; Boolean operators: <code>and</code> / <code>or</code></div>
+        <div class="code-block" id="sel3-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;"><code>and</code> needs both sides true. <code>or</code> only needs one. What does this print?</p>
+        <input class="ans-input" id="sel3-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel3-check" type="button">Check</button>
+        <div class="result-msg" id="sel3-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 4 &middot; Find the bug</div>
+        <p class="flavor">This code is meant to print <b>"Access granted"</b> for anyone <b>13 or older</b>,
+        and <b>"Access denied"</b> otherwise. It's giving the wrong answer for exactly one age. Click the
+        line that has the bug.</p>
+        <div class="code-block" id="sel4-code"></div>
+        <div class="result-msg" id="sel4-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 5 &middot; Nested if statements</div>
+        <p class="flavor">An <code>if</code> can contain another <code>if</code> inside it. The inner
+        one only even gets checked if the outer condition was already true.</p>
+        <div class="code-block" id="sel5-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="sel5-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel5-check" type="button">Check</button>
+        <div class="result-msg" id="sel5-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 6 &middot; The <code>not</code> operator</div>
+        <p class="flavor"><code>not</code> flips a Boolean the other way &mdash; <code>not True</code>
+        is <code>False</code>, and <code>not False</code> is <code>True</code>.</p>
+        <div class="code-block" id="sel6-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="sel6-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel6-check" type="button">Check</button>
+        <div class="result-msg" id="sel6-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 7 &middot; Another elif boundary</div>
+        <div class="code-block" id="sel7-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">What does this print?</p>
+        <input class="ans-input" id="sel7-answer" placeholder="output" autocomplete="off">
+        <button class="btn btn-primary" id="sel7-check" type="button">Check</button>
+        <div class="result-msg" id="sel7-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 8 &middot; Find the bug (and vs or)</div>
+        <p class="flavor">This is meant to apply a discount only when <b>both</b> conditions hold:
+        the customer is a student <b>and</b> they're under 18. Click the line with the bug.</p>
+        <div class="code-block" id="sel8-code"></div>
+        <div class="result-msg" id="sel8-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ITERATION -->
+  <section class="view" id="view-iter" data-view="iter">
+    <div class="panel">
+      <p class="kicker">Trial 4</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1 &mdash; Programming Fundamentals: Iteration (count- and condition-controlled loops)</div>
+      <h2>Doing It Again, and Again</h2>
+      <p class="flavor">
+        A <code>for</code> loop is <b>count-controlled</b> &mdash; you know in advance
+        how many times it'll run, because it's iterating over a fixed range or
+        sequence. A <code>while</code> loop is <b>condition-controlled</b> &mdash; it
+        keeps going for as long as its condition stays true, which might be zero
+        times or might never stop at all.
+      </p>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 1 &middot; Trace table</div>
+        <p class="flavor">This is exactly how you'd trace it in an exam: fill in the value of each
+        variable after every time round the loop.</p>
+        <div class="code-block" id="iter1-code"></div>
+        <div id="iter1-widget"></div>
+        <button class="btn btn-primary" id="iter1-check" type="button" style="margin-top:10px;">Check Trace</button>
+        <div class="result-msg" id="iter1-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 2 &middot; range() boundaries</div>
+        <div class="code-block" id="iter2-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;"><code>range(1, 5)</code> counts from 1 up to <em>but not including</em> 5.
+        What does this print? (numbers separated by commas, e.g. <code>1,2,3</code>)</p>
+        <input class="ans-input" id="iter2-answer" placeholder="e.g. 1,2,3" autocomplete="off">
+        <button class="btn btn-primary" id="iter2-check" type="button">Check</button>
+        <div class="result-msg" id="iter2-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 3 &middot; while loop trace</div>
+        <div class="code-block" id="iter3-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">How many numbers get printed in total before the loop stops?</p>
+        <input class="ans-input" id="iter3-answer" placeholder="a number" autocomplete="off">
+        <button class="btn btn-primary" id="iter3-check" type="button">Check</button>
+        <div class="result-msg" id="iter3-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 4 &middot; Spot the infinite loop</div>
+        <p class="flavor">Two of these three <code>while</code> loops will finish normally. One of them
+        will never stop. Click the one that runs forever.</p>
+        <div id="iter4-widget"></div>
+        <div class="result-msg" id="iter4-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 5 &middot; Looping over a list directly</div>
+        <p class="flavor">A <code>for</code> loop doesn't need <code>range()</code> at all &mdash;
+        it can step through any list, one item at a time, in order.</p>
+        <div class="code-block" id="iter5-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">List everything this prints, in order, separated by commas.</p>
+        <input class="ans-input" id="iter5-answer" placeholder="e.g. a,b,c" autocomplete="off">
+        <button class="btn btn-primary" id="iter5-check" type="button">Check</button>
+        <div class="result-msg" id="iter5-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 6 &middot; Trace table (while loop)</div>
+        <p class="flavor">Same tracing technique as Challenge 1, but this time the loop is
+        condition-controlled, and it's building a product instead of a sum.</p>
+        <div class="code-block" id="iter6-code"></div>
+        <div id="iter6-widget"></div>
+        <button class="btn btn-primary" id="iter6-check" type="button" style="margin-top:10px;">Check Trace</button>
+        <div class="result-msg" id="iter6-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 7 &middot; Loops inside loops</div>
+        <p class="flavor">When one loop is nested inside another, the inner loop runs
+        <em>completely</em>, start to finish, for every single pass of the outer loop.</p>
+        <div class="code-block" id="iter7-code"></div>
+        <p class="flavor" style="margin:10px 0 4px;">How many times does <code>print()</code> run in total?</p>
+        <input class="ans-input" id="iter7-answer" placeholder="a number" autocomplete="off">
+        <button class="btn btn-primary" id="iter7-check" type="button">Check</button>
+        <div class="result-msg" id="iter7-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 8 &middot; Which loop would you choose?</div>
+        <p class="flavor">You want to keep asking the user to enter a password until they type
+        the correct one. You have no way of knowing in advance how many attempts that'll take.</p>
+        <div class="mc-options" id="iter8-widget"></div>
+        <div class="result-msg" id="iter8-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CHALLENGE -->
+  <section class="view" id="view-final" data-view="final">
+    <div class="panel">
+      <p class="kicker">Final Challenge</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1 synoptic &mdash; sequence, selection and iteration combined in one program</div>
+      <h2>Put It All Together</h2>
+      <p class="flavor">
+        This program uses everything from all four trials: a loop that runs through
+        a list of numbers, an <code>if</code> statement that filters them, and two
+        variables that build up a running total and a count as it goes. Trace it
+        through fully, then predict what it prints at the end.
+      </p>
+      <div class="code-block" id="final-code"></div>
+
+      <div class="challenge">
+        <div class="challenge-label">Step 1 &middot; Trace the loop</div>
+        <p class="flavor">Only some of the numbers in the list pass the <code>if</code> test. For each
+        one, mark whether it's included and, if so, what the running total becomes.</p>
+        <div id="final-trace-widget"></div>
+        <button class="btn btn-primary" id="final-trace-check" type="button" style="margin-top:10px;">Check Trace</button>
+        <div class="result-msg" id="final-trace-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Step 2 &middot; Final output</div>
+        <p class="flavor">What are the two lines this program prints at the end? Answer both boxes.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:10px 0;">
+          <label style="font-size:12.5px; color:var(--muted);">Line 1:</label>
+          <input class="ans-input" id="final-answer1" placeholder="total: ..." autocomplete="off" style="min-width:160px;">
+          <label style="font-size:12.5px; color:var(--muted);">Line 2:</label>
+          <input class="ans-input" id="final-answer2" placeholder="average: ..." autocomplete="off" style="min-width:160px;">
+        </div>
+        <button class="btn btn-primary" id="final-check" type="button">Check Final Answer</button>
+        <div class="result-msg" id="final-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CODE LAB -->
+  <section class="view" id="view-code" data-view="code">
+    <div class="panel">
+      <p class="kicker">Trial 5</p>
+      <div class="spec-tag">OCR J277 Spec 2.2.1/2.2.2 applied &mdash; in the spirit of Section 2d, Practical Programming (Design/Write/Test/Refine)</div>
+      <h2>Code Lab: Write It Yourself</h2>
+      <p class="flavor">
+        Everything so far has been reading and predicting code. Now you write it. Each
+        box below is a real, working Python interpreter running right in this page &mdash;
+        type your code, hit Run, and see exactly what it does.
+      </p>
+      <div class="code-lab-warning" id="code-lab-warning">
+        The Python engine hasn't loaded yet (it comes from the internet the first time
+        this page is opened). Check your connection and try again in a few seconds.
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 1 &middot; Sequencing &amp; variables</div>
+        <p class="flavor">Create two variables, <code>a</code> set to 12 and <code>b</code> set to 7,
+        then print their sum.</p>
+        <textarea class="code-editor" id="code1-editor" spellcheck="false"># Write your code here
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code1-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code1-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code1-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code1-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 2 &middot; Casting</div>
+        <p class="flavor"><code>age_text</code> is given to you as a string. Convert it to a real
+        number with <code>int()</code>, add 5, and print the result.</p>
+        <textarea class="code-editor" id="code2-editor" spellcheck="false">age_text = "15"
+
+# Write your code below
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code2-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code2-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code2-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code2-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 3 &middot; Selection</div>
+        <p class="flavor">Using the given <code>mark</code>, print <b>"Pass"</b> if it's 50 or higher,
+        otherwise print <b>"Fail"</b>.</p>
+        <textarea class="code-editor" id="code3-editor" spellcheck="false">mark = 62
+
+# Write your code below
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code3-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code3-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code3-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code3-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 4 &middot; Iteration (for loop)</div>
+        <p class="flavor">Print the numbers 1 to 5, each on its own line, using a <code>for</code>
+        loop and <code>range()</code>.</p>
+        <textarea class="code-editor" id="code4-editor" spellcheck="false"># Write your code here
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code4-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code4-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code4-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code4-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 5 &middot; Iteration (while loop)</div>
+        <p class="flavor">Add up the numbers from 1 to 10 using a <code>while</code> loop, storing
+        the running total in a variable called <code>total</code>, then print <code>total</code>.</p>
+        <textarea class="code-editor" id="code5-editor" spellcheck="false"># Write your code here
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code5-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code5-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code5-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code5-result"></div>
+      </div>
+
+      <div class="challenge">
+        <div class="challenge-label">Challenge 6 &middot; Putting it together</div>
+        <p class="flavor">Loop through the numbers 1 to 20. For every one that's exactly divisible
+        by 3, print it. (Hint: <code>%</code> gives you a remainder &mdash; divisible means that
+        remainder is 0.)</p>
+        <textarea class="code-editor" id="code6-editor" spellcheck="false"># Write your code here
+</textarea>
+        <div class="code-toolbar">
+          <button class="btn btn-primary btn-small" id="code6-run" type="button">Run Code</button>
+          <button class="btn btn-secondary btn-small" id="code6-reset" type="button">Reset</button>
+        </div>
+        <div class="code-console" id="code6-console"><span class="placeholder">Output will appear here.</span></div>
+        <div class="result-msg" id="code6-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACHER NOTES -->
+  <section class="view" id="view-teacher" data-view="teacher">
+    <div class="panel">
+      <p class="kicker">For Teachers</p>
+      <h2>Teacher Notes &mdash; The Python Trials</h2>
+      <p class="flavor">
+        Every code snippet in this activity has been run in real Python (3.x) to
+        confirm the expected output before being placed here &mdash; there should be
+        no ambiguity in any answer below. All answer checking is case-insensitive
+        and trims surrounding whitespace, but exact wording/punctuation otherwise
+        matters (e.g. commas, colons).
+      </p>
+
+      <h3>Trials unlock in order</h3>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        Pupils must fully complete each trial before the next one unlocks (Sequencing
+        &rarr; Variables &rarr; Selection &rarr; Iteration &rarr; Final Challenge), so
+        this page and the sidebar/tabs will show a lock icon on anything not yet
+        available to them. Use the toggle below to preview later trials yourself
+        without needing to complete everything first &mdash; it's a viewing aid only
+        and never marks anything as done or affects a pupil's saved progress.
+      </p>
+      <button class="btn btn-secondary btn-small" id="btn-preview-toggle" type="button">Enable Preview Mode (unlock everything)</button>
+      <span class="result-msg" id="preview-status" style="display:inline-block; margin-left:8px;"></span>
+
+      <h3>Saving progress across lessons</h3>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        Progress saves automatically in the browser on whichever device a pupil is using,
+        so if they come back on the <em>same</em> computer it'll pick up where they left
+        off with no action needed. School devices often reset between sessions though
+        (shared Chromebooks, wiped profiles), so there's also a portable <b>Save Code</b>
+        &mdash; a short block of text a pupil can copy into a document, email, or planner
+        at the end of a lesson, then paste back in next time on any device to restore
+        their progress. Loading a code only ever adds progress, it never removes anything
+        a pupil has already completed locally, so it's safe even if they load an
+        out-of-date code by mistake. <b>Reset Progress</b> is a one-way action (with a
+        confirmation prompt) intended for a teacher clearing a shared/demo device, not
+        for pupils' own devices.
+      </p>
+
+      <h3>Spec alignment: OCR J277 (GCSE Computer Science)</h3>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        This resource is scoped deliberately narrowly &mdash; it covers <b>Programming
+        fundamentals</b> (spec section 2.2.1) in full, plus the parts of <b>Data types</b>
+        (2.2.2) that come up naturally alongside it. It does <em>not</em> attempt to cover
+        the whole of Component 2 (J277/02), let alone Component 1 (J277/01). The table
+        below maps every trial to the exact spec bullet it addresses, and the list under it
+        is everything in the spec this resource deliberately leaves out, so it's clear what
+        still needs covering elsewhere in your scheme of work.
+      </p>
+      <table class="answer-key" style="width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 18px;">
+        <tr><td style="border:1px solid var(--line); padding:7px 10px; color:var(--muted); width:22%;"><b>Trial</b></td><td style="border:1px solid var(--line); padding:7px 10px;"><b>Exact spec reference (2.2.1 / 2.2.2)</b></td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">1. Sequencing</td><td style="border:1px solid var(--line); padding:7px 10px;">2.2.1: "the use of the three basic programming constructs... Sequence"</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">2. Variables</td><td style="border:1px solid var(--line); padding:7px 10px;">2.2.1: "the use of variables, constants, operators, inputs, outputs and assignments"; the arithmetic operators table (+, &minus;, *, /, MOD, DIV, ^). 2.2.2: "Integer, Real, Boolean, Character and string, Casting"</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">3. Selection</td><td style="border:1px solid var(--line); padding:7px 10px;">2.2.1: "...Selection"; "the common Boolean operators AND, OR and NOT"</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">4. Iteration</td><td style="border:1px solid var(--line); padding:7px 10px;">2.2.1: "...Iteration (count- and condition-controlled loops)"</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Final Challenge</td><td style="border:1px solid var(--line); padding:7px 10px;">Synoptic use of all of the above in one program &mdash; mirrors the spec's own synoptic assessment principle (section 3m)</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">5. Code Lab</td><td style="border:1px solid var(--line); padding:7px 10px;">Applies 2.2.1/2.2.2 hands-on; in spirit (not in formal requirement) with section 2d's Design/Write/Test/Refine Practical Programming skill areas, which explicitly permit Python as the high-level language</td></tr>
+      </table>
+
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        <b>Explicitly out of scope</b> &mdash; none of the following spec areas are covered
+        anywhere in this resource, and pupils should not be assessed on them from this
+        alone:
+      </p>
+      <ul style="font-size:13.5px; color:var(--muted);">
+        <li><b>2.1 Algorithms</b> &mdash; computational thinking, structure diagrams, flowcharts, trace tables as a standalone technique, and the standard searching/sorting algorithms (linear/binary search, bubble/merge/insertion sort)</li>
+        <li><b>2.2.3 Additional programming techniques</b> &mdash; string slicing, file handling (open/read/write/close), records, SQL (SELECT/FROM/WHERE), 1D/2D arrays, functions and procedures (including local/global scope and passing/returning arrays), and random number generation</li>
+        <li><b>2.3 Producing robust programs</b> &mdash; defensive design, authentication, input validation, and the four types of test data (normal/boundary/invalid/erroneous)</li>
+        <li><b>2.4 Boolean logic</b> &mdash; logic gate diagrams and truth tables (this resource covers <code>and</code>/<code>or</code>/<code>not</code> only as they're used inside <code>if</code> statements, which is a 2.2.1 requirement, not the formal logic-gate content of 2.4)</li>
+        <li><b>2.5 Programming languages and IDEs</b> &mdash; high-level vs low-level languages, compilers vs interpreters, IDE tooling</li>
+        <li><b>The whole of Component 1 (J277/01), Computer systems</b> &mdash; systems architecture, memory and storage, networks, network security, systems software, and ethical/legal/cultural/environmental impacts. This is worth 50% of the qualification and has no overlap with this resource at all.</li>
+      </ul>
+
+      <h3>Where real Python differs from the OCR Exam Reference Language</h3>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        Pupils write and read real Python throughout this resource, but the exam itself is
+        set in OCR's own Exam Reference Language (spec section 3c) unless a pupil chooses
+        to answer Section B write/refine questions in their own high-level language instead.
+        The two look similar but aren't identical, and mixing them up is a genuine, common
+        way to lose marks. Worth flagging explicitly before an exam:
+      </p>
+      <table class="answer-key" style="width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 18px;">
+        <tr><td style="border:1px solid var(--line); padding:7px 10px; color:var(--muted);"><b>Concept</b></td><td style="border:1px solid var(--line); padding:7px 10px; color:var(--muted);"><b>OCR Exam Reference Language</b></td><td style="border:1px solid var(--line); padding:7px 10px; color:var(--muted);"><b>Real Python (used throughout this resource)</b></td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Integer division</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>DIV</code></td><td style="border:1px solid var(--line); padding:7px 10px;"><code>//</code></td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Remainder</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>MOD</code></td><td style="border:1px solid var(--line); padding:7px 10px;"><code>%</code></td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Exponent (power)</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>^</code></td><td style="border:1px solid var(--line); padding:7px 10px;"><code>**</code> (real Python's <code>^</code> means something else entirely &mdash; bitwise XOR &mdash; covered in Variables Ch.12)</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Boolean operators</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>AND</code> / <code>OR</code> / <code>NOT</code></td><td style="border:1px solid var(--line); padding:7px 10px;"><code>and</code> / <code>or</code> / <code>not</code> (lowercase; Python is case-sensitive)</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Data type names</td><td style="border:1px solid var(--line); padding:7px 10px;">Integer, Real, Boolean, Character/string</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code> (Python has no separate single-character type &mdash; a character is just a length-1 string)</td></tr>
+        <tr><td style="border:1px solid var(--line); padding:7px 10px;">Iteration keywords</td><td style="border:1px solid var(--line); padding:7px 10px;"><code>for i=1 to 10</code> / <code>next i</code>; <code>do...until</code></td><td style="border:1px solid var(--line); padding:7px 10px;"><code>for i in range(1, 11):</code>; Python has no built-in <code>do...until</code> equivalent</td></tr>
+      </table>
+
+      <h3>Spec coverage summary</h3>
+      <div class="spec-grid">
+        <div class="spec-item"><b>Sequencing</b> &mdash; statement order, "must exist before use"</div>
+        <div class="spec-item"><b>Variables</b> &mdash; assignment, constants, data types, <code>//</code>, <code>%</code>, <code>**</code>, casting, <code>input()</code>, naming rules</div>
+        <div class="spec-item"><b>Selection</b> &mdash; if/elif/else, short-circuit elif chains, and/or/not</div>
+        <div class="spec-item"><b>Iteration</b> &mdash; for vs while, range() boundaries, trace tables, infinite loops</div>
+        <div class="spec-item"><b>Code Lab</b> &mdash; writing original code from a spec, not just reading it; real syntax errors and how to read them</div>
+      </div>
+
+      <h3>Code Lab: how it works</h3>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        This trial embeds a real, working Python interpreter (Skulpt, running entirely in
+        the browser via JavaScript, in Python-3 mode) directly in the page &mdash; pupils
+        write code from scratch and it actually executes, with genuine output and genuine
+        error messages, rather than the multiple-choice/trace-based checking used
+        elsewhere. Marking works by running the pupil's code and comparing its printed
+        output to the expected result (ignoring leading/trailing whitespace and line-ending
+        differences, but nothing else) &mdash; so there's more than one way to pass each
+        challenge, which is exactly right for real coding. A syntax or runtime error is
+        shown to the pupil exactly as Python would report it, which is itself a valuable
+        skill (learning to read a traceback). There's a soft execution time limit in place
+        so an accidental infinite loop (very possible once pupils are writing real
+        <code>while</code> loops themselves) stops the page hanging.
+      </p>
+      <p class="flavor" style="color:var(--muted); font-size:13.5px;">
+        <b>Network dependency:</b> the Python engine loads from a public CDN the first
+        time the page opens, so Code Lab specifically needs an internet connection on
+        first load (every other trial works completely offline). If a school network
+        blocks third-party CDNs this trial may not load &mdash; the warning banner in
+        that trial tells pupils plainly if the engine hasn't loaded, rather than failing
+        silently.
+      </p>
+
+      <h3>Suggested timing (2 lessons, or 1 double, plus an optional third session for Code Lab)</h3>
+      <ul style="font-size:13.5px; color:var(--muted);">
+        <li>5 min &mdash; Home screen, explain the trace-table technique used throughout</li>
+        <li>15 min &mdash; Trial 1, Sequencing (5 challenges)</li>
+        <li>25 min &mdash; Trial 2, Variables (13 challenges &mdash; Ch.6's name-sorter works well as a quick class poll first; Ch.7 and Ch.10 pair well as a "why did Ch.5 crash, and how do we fix it" mini-arc; Ch.12's ** vs ^ trap is worth calling out explicitly before any exam)</li>
+        <li>15 min &mdash; Trial 3, Selection (8 challenges)</li>
+        <li>20 min &mdash; Trial 4, Iteration (8 challenges &mdash; Ch.1 and Ch.6's trace tables are the core exam skill, don't rush either)</li>
+        <li>10&ndash;15 min &mdash; Final Challenge, then whole-class debrief on the trace</li>
+        <li>20&ndash;25 min &mdash; Code Lab (6 challenges &mdash; this is where the pace naturally slows down, since pupils are writing rather than reading; budget real time and expect far more back-and-forth with errors than any earlier trial)</li>
+      </ul>
+
+      <h3>Notes on specific challenges</h3>
+      <ul style="font-size:13.5px; color:var(--muted);">
+        <li><b>Variables Ch.5</b> (mixing types) is deliberately a multiple-choice, not a typed answer &mdash; the "correct" outcome is a program crash (<code>TypeError</code>), which pupils can't type into an output box. This is one of the most common real exam trip-ups: pupils assume Python will silently convert types the way a spreadsheet might.</li>
+        <li><b>Selection Ch.4</b> (find the bug) uses a boundary error &mdash; <code>&gt;</code> instead of <code>&gt;=</code> &mdash; which only shows up for the exact boundary value (age 13). This is intentional: boundary/off-by-one bugs are exactly the kind exam mark schemes reward pupils for spotting.</li>
+        <li><b>Iteration Ch.4</b> (infinite loop) has two loops that terminate for different reasons (counting down to zero, and reaching an exact value) and one that never updates its condition variable at all &mdash; the single most common real infinite-loop bug.</li>
+        <li>The <b>Final Challenge</b> intentionally withholds the total number of matching items until the trace table is complete, so pupils can't back-calculate the average without actually tracing the loop.</li>
+        <li><b>Variables Ch.7</b> (division always returns float) is one of the most-missed exam points at GCSE &mdash; pupils who've used other languages, or spreadsheets, often assume whole-number division stays a whole number.</li>
+        <li><b>Variables Ch.8</b> tests a genuine misconception (that <code>y = x</code> creates a permanent link) which becomes important later when pupils meet mutable objects like lists.</li>
+        <li><b>Selection Ch.8</b> mirrors Ch.4's find-the-bug format but swaps the bug type: a logic error (<code>or</code> instead of <code>and</code>) rather than a boundary error, so pupils see two different bug categories rather than pattern-matching one fix.</li>
+        <li><b>Iteration Ch.6</b> deliberately reuses the Ch.1 trace-table format for a <code>while</code> loop instead of a <code>for</code> loop, to make the point that the tracing technique itself doesn't change with loop type.</li>
+        <li><b>Code Lab Ch.2</b> and <b>Ch.3</b> deliberately give pupils a starting variable already assigned, rather than a blank editor, so the challenge stays focused on the target skill (casting, selection) rather than also testing whether they remember the setup.</li>
+        <li><b>Code Lab Ch.6</b> is the only challenge that isn't a direct repeat of an earlier trial's exact scenario &mdash; it requires combining a <code>for</code> loop with an <code>if</code> and <code>%</code>, deliberately mirroring the kind of small original program a GCSE exam's final programming question tends to ask for.</li>
+        <li><b>Variables Ch.12</b> (<code>**</code> vs <code>^</code>) exists specifically because the spec's exam reference language uses <code>^</code> for exponentiation while real Python uses it for something else entirely (bitwise XOR). Left unaddressed, this is exactly the kind of thing that costs a mark in an exam without a pupil ever realising why.</li>
+        <li><b>Variables Ch.13</b> is deliberately trace-based rather than a live Code Lab challenge &mdash; running real interactive <code>input()</code> inside the embedded interpreter needs the page to pause and wait on a pupil, which is a meaningfully different (and more fragile) interaction than every other Code Lab challenge, so it's kept in the read-and-predict format used throughout the first four trials instead.</li>
+      </ul>
+
+      <details class="answer-key">
+        <summary>Answer key (click to reveal)</summary>
+        <table>
+          <tr><td>Sequencing Ch.1</td><td>8</td></tr>
+          <tr><td>Sequencing Ch.2</td><td>Result: 24</td></tr>
+          <tr><td>Sequencing Ch.3</td><td>NameError &mdash; a variable must be assigned before it's used</td></tr>
+          <tr><td>Sequencing Ch.4 (rectangle perimeter)</td><td>22</td></tr>
+          <tr><td>Sequencing Ch.5</td><td>1, 2, 3</td></tr>
+          <tr><td>Variables Ch.1</td><td>15</td></tr>
+          <tr><td>Variables Ch.2</td><td>Hello, Ada</td></tr>
+          <tr><td>Variables Ch.3 (//)</td><td>3</td></tr>
+          <tr><td>Variables Ch.4 (%)</td><td>1</td></tr>
+          <tr><td>Variables Ch.5</td><td>TypeError &mdash; can't concatenate str and int directly</td></tr>
+          <tr><td>Variables Ch.6</td><td>Valid: score, high_score, _temp, Total &middot; Invalid: 2ndScore, high score, class, total$</td></tr>
+          <tr><td>Variables Ch.7 (type of 10/2)</td><td>&lt;class 'float'&gt;</td></tr>
+          <tr><td>Variables Ch.8 (copy not link)</td><td>5</td></tr>
+          <tr><td>Variables Ch.9 (Boolean result)</td><td>False</td></tr>
+          <tr><td>Variables Ch.10 (casting fix)</td><td>20</td></tr>
+          <tr><td>Variables Ch.11 (constants)</td><td>60.0</td></tr>
+          <tr><td>Variables Ch.12 (exponent, ** vs ^)</td><td>32</td></tr>
+          <tr><td>Variables Ch.13 (input)</td><td>Hello, Ada</td></tr>
+          <tr><td>Selection Ch.1</td><td>Minor</td></tr>
+          <tr><td>Selection Ch.2</td><td>Pass</td></tr>
+          <tr><td>Selection Ch.3</td><td>Both big</td></tr>
+          <tr><td>Selection Ch.4</td><td>Line 2: <code>if age &gt; 13:</code> should be <code>&gt;=</code></td></tr>
+          <tr><td>Selection Ch.5 (nested if)</td><td>Entry allowed</td></tr>
+          <tr><td>Selection Ch.6 (not)</td><td>Go outside</td></tr>
+          <tr><td>Selection Ch.7 (elif boundary)</td><td>A</td></tr>
+          <tr><td>Selection Ch.8 (and/or bug)</td><td>Line 3: <code>or</code> should be <code>and</code></td></tr>
+          <tr><td>Iteration Ch.1 trace</td><td>i: 1,2,3,4 &middot; total: 1,3,6,10</td></tr>
+          <tr><td>Iteration Ch.2</td><td>1,2,3,4</td></tr>
+          <tr><td>Iteration Ch.3</td><td>5</td></tr>
+          <tr><td>Iteration Ch.4</td><td>Loop B (n is never updated inside the loop)</td></tr>
+          <tr><td>Iteration Ch.5 (for over list)</td><td>apple, banana, cherry</td></tr>
+          <tr><td>Iteration Ch.6 trace</td><td>n: 1,2,3,4 &middot; product: 1,2,6,24</td></tr>
+          <tr><td>Iteration Ch.7 (nested loops)</td><td>6</td></tr>
+          <tr><td>Iteration Ch.8 (which loop)</td><td>A while loop (condition-controlled)</td></tr>
+          <tr><td>Final trace</td><td>3&rarr;skip &middot; 7&rarr;included, total 7 &middot; 2&rarr;skip &middot; 9&rarr;included, total 16 &middot; 4&rarr;skip</td></tr>
+          <tr><td>Final output</td><td>total: 16 &middot; average: 8.0</td></tr>
+          <tr><td>Code Lab Ch.1 (sum)</td><td>Output must be exactly: 19</td></tr>
+          <tr><td>Code Lab Ch.2 (casting)</td><td>Output must be exactly: 20</td></tr>
+          <tr><td>Code Lab Ch.3 (selection)</td><td>Output must be exactly: Pass</td></tr>
+          <tr><td>Code Lab Ch.4 (for loop)</td><td>Output must be exactly: 1, 2, 3, 4, 5 (one per line)</td></tr>
+          <tr><td>Code Lab Ch.5 (while loop)</td><td>Output must be exactly: 55</td></tr>
+          <tr><td>Code Lab Ch.6 (combined)</td><td>Output must be exactly: 3, 6, 9, 12, 15, 18 (one per line)</td></tr>
+        </table>
+      </details>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ STATE ============ */
+  var CHALLENGE_IDS = [
+    "seq1","seq2","seq3","seq4","seq5",
+    "var1","var2","var3","var4","var5","var6","var7","var8","var9","var10","var11","var12","var13",
+    "sel1","sel2","sel3","sel4","sel5","sel6","sel7","sel8",
+    "iter1","iter2","iter3","iter4","iter5","iter6","iter7","iter8",
+    "final",
+    "code1","code2","code3","code4","code5","code6"
+  ];
+  var state = {};
+  CHALLENGE_IDS.forEach(function(id){ state[id] = false; });
+
+  var LEVELS = [
+    {id:"seq", label:"1. Sequencing", title:"Order Matters", desc:"Statement order, using variables before they exist, and building up a calculation.", challenges:["seq1","seq2","seq3","seq4","seq5"]},
+    {id:"var", label:"2. Variables", title:"What's In the Box?", desc:"Assignment, constants, data types, //, %, **, casting, input(), and naming rules.", challenges:["var1","var2","var3","var4","var5","var6","var7","var8","var9","var10","var11","var12","var13"]},
+    {id:"sel", label:"3. Selection", title:"Choosing a Path", desc:"if / elif / else, nested conditions, and boolean operators.", challenges:["sel1","sel2","sel3","sel4","sel5","sel6","sel7","sel8"]},
+    {id:"iter", label:"4. Iteration", title:"Doing It Again, and Again", desc:"for vs while, range(), trace tables, nesting, infinite loops.", challenges:["iter1","iter2","iter3","iter4","iter5","iter6","iter7","iter8"]},
+    {id:"final", label:"Final Challenge", title:"Put It All Together", desc:"Every idea, one program.", challenges:["final"]},
+    {id:"code", label:"5. Code Lab", title:"Write It Yourself", desc:"Write real Python and run it for real, in the browser.", challenges:["code1","code2","code3","code4","code5","code6"]}
+  ];
+
+  var previewMode = false;
+
+  function isLevelUnlocked(levelId){
+    if(previewMode) return true;
+    if(levelId === "home" || levelId === "teacher") return true;
+    var idx = -1;
+    LEVELS.forEach(function(lvl, i){ if(lvl.id === levelId) idx = i; });
+    if(idx <= 0) return true; // first trial (Sequencing) is always open
+    var prevLevel = LEVELS[idx - 1];
+    return prevLevel.challenges.every(function(cid){ return state[cid]; });
+  }
+
+  function lockMessageFor(levelId){
+    var idx = -1;
+    LEVELS.forEach(function(lvl, i){ if(lvl.id === levelId) idx = i; });
+    var prevLevel = LEVELS[idx - 1];
+    return "\uD83D\uDD12 Locked \u2014 finish \u201c" + prevLevel.title + "\u201d (" + prevLevel.label + ") before moving on.";
+  }
+
+  function showLockToast(message){
+    var toast = document.getElementById("lock-toast");
+    toast.textContent = message;
+    toast.style.display = "block";
+    clearTimeout(showLockToast._t);
+    showLockToast._t = setTimeout(function(){ toast.style.display = "none"; }, 4000);
+  }
+
+  function updateProgress(){
+    var done = CHALLENGE_IDS.filter(function(id){ return state[id]; }).length;
+    var total = CHALLENGE_IDS.length;
+    document.getElementById("progress-bar").style.width = Math.round(done/total*100) + "%";
+    document.getElementById("progress-label").textContent = done + " of " + total + " challenges complete";
+
+    LEVELS.forEach(function(lvl){
+      var allDone = lvl.challenges.every(function(cid){ return state[cid]; });
+      var unlocked = isLevelUnlocked(lvl.id);
+      var tabBtn = document.querySelector('.tab[data-view="'+lvl.id+'"]');
+      if(tabBtn){
+        var existingCheck = tabBtn.querySelector(".check");
+        if(allDone && !existingCheck){
+          var span = document.createElement("span");
+          span.className = "check";
+          span.textContent = "\u2713";
+          tabBtn.appendChild(span);
+        } else if(!allDone && existingCheck){
+          existingCheck.remove();
+        }
+        tabBtn.classList.toggle("locked", !unlocked);
+        var existingLock = tabBtn.querySelector(".lock-icon");
+        if(!unlocked && !existingLock){
+          var lockSpan = document.createElement("span");
+          lockSpan.className = "lock-icon";
+          lockSpan.textContent = "\uD83D\uDD12";
+          tabBtn.insertBefore(lockSpan, tabBtn.firstChild);
+        } else if(unlocked && existingLock){
+          existingLock.remove();
+        }
+      }
+    });
+    renderLevelGrid();
+  }
+
+  function markDone(challengeId){
+    state[challengeId] = true;
+    updateProgress();
+    saveToLocalStorage();
+  }
+
+  /* ============ PERSISTENCE (localStorage + portable save codes) ============ */
+  var STORAGE_KEY = "python-trials-progress-v1";
+
+  function saveToLocalStorage(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e){
+      // localStorage unavailable (private browsing, locked-down school device, etc).
+      // The save-code system still works regardless, so we just skip silent auto-save.
+    }
+  }
+
+  function loadFromLocalStorage(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e){
+      return null;
+    }
+  }
+
+  function markResultAsPreviouslyDone(challengeId){
+    var el = document.getElementById(challengeId + "-result");
+    if(el && !el.textContent){
+      el.textContent = "\u2713 Completed in a previous session";
+      el.className = "result-msg good";
+    }
+  }
+
+  function applyRestoredState(restored){
+    if(!restored) return 0;
+    var newlyRestored = 0;
+    CHALLENGE_IDS.forEach(function(id){
+      if(restored[id] && !state[id]){
+        state[id] = true;
+        newlyRestored++;
+      }
+    });
+    CHALLENGE_IDS.forEach(function(id){
+      if(state[id]) markResultAsPreviouslyDone(id);
+    });
+    updateProgress();
+    saveToLocalStorage();
+    return newlyRestored;
+  }
+
+  function generateSaveCode(){
+    var payload = JSON.stringify(state);
+    return btoa(encodeURIComponent(payload));
+  }
+
+  function parseSaveCode(code){
+    try{
+      var payload = decodeURIComponent(atob(code.trim()));
+      var parsed = JSON.parse(payload);
+      if(typeof parsed !== "object" || parsed === null) return null;
+      return parsed;
+    } catch(e){
+      return null;
+    }
+  }
+
+  function showRestoreBanner(message){
+    var banner = document.getElementById("restore-banner");
+    banner.textContent = message;
+    banner.style.display = "block";
+  }
+
+  /* ============ SAVE / LOAD UI WIRING ============ */
+  document.getElementById("btn-open-save").addEventListener("click", function(){
+    document.getElementById("load-panel").style.display = "none";
+    var panel = document.getElementById("save-panel");
+    var opening = panel.style.display === "none";
+    panel.style.display = opening ? "block" : "none";
+    if(opening){
+      document.getElementById("save-code-output").value = generateSaveCode();
+      document.getElementById("copy-result").textContent = "";
+    }
+  });
+
+  document.getElementById("btn-open-load").addEventListener("click", function(){
+    document.getElementById("save-panel").style.display = "none";
+    var panel = document.getElementById("load-panel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  });
+
+  document.getElementById("btn-copy-code").addEventListener("click", function(){
+    var box = document.getElementById("save-code-output");
+    box.select();
+    box.setSelectionRange(0, 99999);
+    var copyResult = document.getElementById("copy-result");
+    try{
+      navigator.clipboard.writeText(box.value).then(function(){
+        copyResult.textContent = "Copied!";
+        copyResult.className = "result-msg good";
+      }).catch(function(){
+        copyResult.textContent = "Couldn't auto-copy \u2014 it's selected, so just press Ctrl+C / Cmd+C.";
+        copyResult.className = "result-msg bad";
+      });
+    } catch(e){
+      copyResult.textContent = "Couldn't auto-copy \u2014 it's selected, so just press Ctrl+C / Cmd+C.";
+      copyResult.className = "result-msg bad";
+    }
+  });
+
+  document.getElementById("btn-download-file").addEventListener("click", function(){
+    var downloadResult = document.getElementById("download-result");
+    try{
+      var payload = {
+        app: "python-trials-gcse",
+        version: 1,
+        savedAt: new Date().toISOString(),
+        progress: state
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "python-trials-save.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      downloadResult.textContent = "Downloaded \u2014 check your Downloads folder.";
+      downloadResult.className = "result-msg good";
+    } catch(e){
+      downloadResult.textContent = "Couldn't download a file on this device \u2014 use the text code below instead.";
+      downloadResult.className = "result-msg bad";
+    }
+  });
+
+  document.getElementById("btn-upload-file").addEventListener("click", function(){
+    document.getElementById("load-file-input").click();
+  });
+
+  document.getElementById("load-file-input").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    var uploadResult = document.getElementById("upload-result");
+    if(!file){ return; }
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      var restored = null;
+      try{
+        var parsed = JSON.parse(evt.target.result);
+        restored = (parsed && typeof parsed === "object" && parsed.progress) ? parsed.progress : parsed;
+      } catch(err){
+        restored = null;
+      }
+      if(!restored || typeof restored !== "object"){
+        uploadResult.textContent = "That file doesn't look like a Python Trials save file.";
+        uploadResult.className = "result-msg bad";
+        return;
+      }
+      var count = applyRestoredState(restored);
+      uploadResult.textContent = "Loaded \u2014 " + count + " newly-restored challenge" + (count===1?"":"s") + ".";
+      uploadResult.className = "result-msg good";
+      e.target.value = ""; // allow re-uploading the same file again later if needed
+    };
+    reader.onerror = function(){
+      uploadResult.textContent = "Couldn't read that file \u2014 try again.";
+      uploadResult.className = "result-msg bad";
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("btn-load-code").addEventListener("click", function(){
+    var input = document.getElementById("load-code-input").value;
+    var loadResult = document.getElementById("load-result");
+    if(!input.trim()){
+      loadResult.textContent = "Paste a code first.";
+      loadResult.className = "result-msg bad";
+      return;
+    }
+    var restored = parseSaveCode(input);
+    if(!restored){
+      loadResult.textContent = "That code doesn't look right \u2014 check you copied the whole thing.";
+      loadResult.className = "result-msg bad";
+      return;
+    }
+    var count = applyRestoredState(restored);
+    loadResult.textContent = "Loaded \u2014 " + count + " newly-restored challenge" + (count===1?"":"s") + ".";
+    loadResult.className = "result-msg good";
+  });
+
+  document.getElementById("btn-reset-progress").addEventListener("click", function(){
+    var confirmed = window.confirm("This clears all progress on this device and can't be undone (make sure you've saved a code first if you want to keep it). Are you sure?");
+    if(!confirmed) return;
+    try{ localStorage.removeItem(STORAGE_KEY); } catch(e){}
+    location.reload();
+  });
+
+  document.getElementById("btn-preview-toggle").addEventListener("click", function(){
+    previewMode = !previewMode;
+    var btn = document.getElementById("btn-preview-toggle");
+    var status = document.getElementById("preview-status");
+    btn.textContent = previewMode ? "Disable Preview Mode" : "Enable Preview Mode (unlock everything)";
+    status.textContent = previewMode ? "Preview Mode is ON \u2014 all trials unlocked for viewing." : "";
+    status.className = "result-msg good";
+    updateProgress();
+  });
+
+  /* ============ NAVIGATION ============ */
+  function showView(viewId){
+    if(!isLevelUnlocked(viewId)){
+      showLockToast(lockMessageFor(viewId));
+      return;
+    }
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+    document.getElementById("view-"+viewId).classList.add("active");
+    var tabBtn = document.querySelector('.tab[data-view="'+viewId+'"]');
+    if(tabBtn) tabBtn.classList.add("active");
+    window.scrollTo(0,0);
+  }
+  document.getElementById("tabs").addEventListener("click", function(e){
+    var btn = e.target.closest(".tab");
+    if(!btn) return;
+    showView(btn.dataset.view);
+  });
+
+  function renderLevelGrid(){
+    var grid = document.getElementById("level-grid");
+    grid.innerHTML = "";
+    LEVELS.forEach(function(lvl){
+      var doneCount = lvl.challenges.filter(function(cid){ return state[cid]; }).length;
+      var allDone = doneCount === lvl.challenges.length;
+      var unlocked = isLevelUnlocked(lvl.id);
+      var card = document.createElement("div");
+      card.className = "level-card" + (allDone ? " done" : "") + (unlocked ? "" : " locked");
+      var statusText = !unlocked ? "\uD83D\uDD12 Locked" : (allDone ? "\u2713 Complete" : doneCount+" of "+lvl.challenges.length+" done");
+      card.innerHTML =
+        '<div class="lc-num">'+(unlocked ? "" : "\uD83D\uDD12 ")+lvl.label+'</div>'+
+        '<h3>'+lvl.title+'</h3>'+
+        '<p>'+lvl.desc+'</p>'+
+        '<div class="lc-status">'+statusText+'</div>';
+      card.addEventListener("click", function(){ showView(lvl.id); });
+      grid.appendChild(card);
+    });
+  }
+
+  /* ============ GENERIC HELPERS ============ */
+  function showResult(resultId, message, good){
+    var el = document.getElementById(resultId);
+    el.textContent = message;
+    el.className = "result-msg " + (good ? "good" : "bad");
+  }
+
+  function normalize(str){
+    return (str || "").trim().toLowerCase().replace(/\s+/g, " ");
+  }
+
+  function wireTypedChallenge(cfg){
+    // cfg: {inputId, btnId, resultId, correct (string or array of acceptable strings), challengeKey, successMsg, failMsg}
+    var input = document.getElementById(cfg.inputId);
+    var btn = document.getElementById(cfg.btnId);
+    var accepted = Array.isArray(cfg.correct) ? cfg.correct : [cfg.correct];
+    function check(){
+      var val = normalize(input.value);
+      var ok = accepted.some(function(a){ return normalize(a) === val; });
+      input.classList.toggle("correct", ok);
+      input.classList.toggle("incorrect", !ok);
+      if(ok){
+        showResult(cfg.resultId, cfg.successMsg || "Correct!", true);
+        markDone(cfg.challengeKey);
+      } else {
+        showResult(cfg.resultId, cfg.failMsg || "Not quite \u2014 trace through it again, line by line.", false);
+      }
+    }
+    btn.addEventListener("click", check);
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter") check(); });
+  }
+
+  function wireMultipleChoice(containerId, options, correctIndex, resultId, challengeKey, successMsg){
+    var container = document.getElementById(containerId);
+    container.innerHTML = "";
+    options.forEach(function(opt, idx){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mc-option";
+      btn.textContent = opt;
+      btn.addEventListener("click", function(){
+        var allBtns = container.querySelectorAll(".mc-option");
+        allBtns.forEach(function(b){ b.classList.remove("selected"); });
+        if(idx === correctIndex){
+          btn.classList.add("correct");
+          showResult(resultId, successMsg || "Correct!", true);
+          markDone(challengeKey);
+          allBtns.forEach(function(b){ b.style.pointerEvents = "none"; });
+        } else {
+          btn.classList.add("incorrect");
+          showResult(resultId, "Not quite \u2014 think about what Python actually does with this line, then try again.", false);
+        }
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  /* ============ REORDER WIDGET ============ */
+  function shuffleArr(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  function renderReorder(containerId, correctLinesHTML){
+    var wrap = document.getElementById(containerId);
+    var lines = correctLinesHTML.map(function(html, i){ return {id:"ln"+i, html:html}; });
+    var order = shuffleArr(lines);
+    // avoid accidentally shuffling into the already-correct order
+    var isSame = order.every(function(l, i){ return l === lines[i]; });
+    if(isSame && lines.length > 1){ var tmp = order[0]; order[0]=order[1]; order[1]=tmp; }
+    var placed = [];
+
+    wrap.innerHTML = '<div class="line-pile" id="'+containerId+'-pile"></div><div class="line-slots" id="'+containerId+'-slots"></div>';
+    var pileEl = document.getElementById(containerId+"-pile");
+    var slotsEl = document.getElementById(containerId+"-slots");
+
+    function renderPile(){
+      pileEl.innerHTML = "";
+      order.forEach(function(l){
+        if(placed.indexOf(l) !== -1) return;
+        var el = document.createElement("div");
+        el.className = "code-line";
+        el.innerHTML = l.html;
+        el.addEventListener("click", function(){ placed.push(l); renderAll(); });
+        pileEl.appendChild(el);
+      });
+    }
+    function renderSlots(){
+      slotsEl.innerHTML = "";
+      for(var i=0;i<lines.length;i++){
+        if(placed[i]){
+          (function(i){
+            var el = document.createElement("div");
+            el.className = "code-line";
+            el.innerHTML = '<span class="ln">'+(i+1)+'</span>' + placed[i].html;
+            el.addEventListener("click", function(){ placed.splice(i,1); renderAll(); });
+            slotsEl.appendChild(el);
+          })(i);
+        } else {
+          var empty = document.createElement("div");
+          empty.className = "code-line slot-empty";
+          empty.textContent = "( line " + (i+1) + " \u2014 click a block below )";
+          slotsEl.appendChild(empty);
+        }
+      }
+    }
+    function renderAll(){ renderPile(); renderSlots(); }
+    renderAll();
+  }
+
+  /* ============ SORTER WIDGET (valid/invalid) ============ */
+  function renderSorter(containerId, items){
+    // items: [{label, valid:true/false}]
+    var wrap = document.getElementById(containerId);
+    var assignment = {}; // label -> 'valid'|'invalid'|null
+    items.forEach(function(it){ assignment[it.label] = null; });
+
+    wrap.innerHTML =
+      '<div class="sorter-pool" id="'+containerId+'-pool"></div>'+
+      '<div class="sorter-bins">'+
+        '<div class="sorter-bin target-valid"><h4>Valid Names</h4><div id="'+containerId+'-valid"></div></div>'+
+        '<div class="sorter-bin target-invalid"><h4>Invalid Names</h4><div id="'+containerId+'-invalid"></div></div>'+
+      '</div>';
+
+    var poolEl = document.getElementById(containerId+"-pool");
+    var validEl = document.getElementById(containerId+"-valid");
+    var invalidEl = document.getElementById(containerId+"-invalid");
+
+    function makeChip(it){
+      var chip = document.createElement("span");
+      chip.className = "sorter-chip";
+      chip.textContent = it.label;
+      chip.addEventListener("click", function(){
+        var cur = assignment[it.label];
+        if(cur === null) assignment[it.label] = "valid";
+        else if(cur === "valid") assignment[it.label] = "invalid";
+        else assignment[it.label] = null;
+        renderAll();
+      });
+      return chip;
+    }
+    function renderAll(){
+      poolEl.innerHTML = ""; validEl.innerHTML = ""; invalidEl.innerHTML = "";
+      items.forEach(function(it){
+        var chip = makeChip(it);
+        var a = assignment[it.label];
+        if(a === "valid"){ chip.classList.add("bin-valid"); validEl.appendChild(chip); }
+        else if(a === "invalid"){ chip.classList.add("bin-invalid"); invalidEl.appendChild(chip); }
+        else { poolEl.appendChild(chip); }
+      });
+      if(poolEl.children.length === 0 && validEl.children.length===0 && invalidEl.children.length===0){
+        poolEl.innerHTML = '<span style="color:var(--muted); font-size:12.5px;">(all sorted)</span>';
+      }
+    }
+    renderAll();
+    return function getAssignment(){ return assignment; };
+  }
+
+  /* ============ TRACE TABLE WIDGET ============ */
+  function renderTraceTable(containerId, headers, rows){
+    // rows: [{fixed:[...values already given...], inputs:[{key, correct}]}]
+    var wrap = document.getElementById(containerId);
+    var table = document.createElement("table");
+    table.className = "trace-table";
+    var thead = "<tr>" + headers.map(function(h){ return "<th>"+h+"</th>"; }).join("") + "</tr>";
+    var tbody = "";
+    rows.forEach(function(row, ri){
+      tbody += "<tr>";
+      row.fixed.forEach(function(f){ tbody += '<td class="fixed">'+f+'</td>'; });
+      row.inputs.forEach(function(inp, ii){
+        tbody += '<td><input type="text" data-row="'+ri+'" data-col="'+ii+'" autocomplete="off"></td>';
+      });
+      tbody += "</tr>";
+    });
+    table.innerHTML = thead + tbody;
+    wrap.innerHTML = "";
+    wrap.appendChild(table);
+    return table;
+  }
+
+  function checkTraceTable(table, rows, resultId, challengeKey, successMsg){
+    var allCorrect = true;
+    rows.forEach(function(row, ri){
+      row.inputs.forEach(function(inp, ii){
+        var el = table.querySelector('input[data-row="'+ri+'"][data-col="'+ii+'"]');
+        var ok = normalize(el.value) === normalize(String(inp.correct));
+        el.classList.toggle("correct", ok);
+        el.classList.toggle("incorrect", !ok);
+        if(!ok) allCorrect = false;
+      });
+    });
+    if(allCorrect){
+      showResult(resultId, successMsg || "Perfect trace!", true);
+      markDone(challengeKey);
+    } else {
+      showResult(resultId, "Some cells aren't right yet \u2014 red boxes need another look.", false);
+    }
+    return allCorrect;
+  }
+
+  /* ============ INIT: SEQUENCING ============ */
+  renderReorder("seq1-widget", [
+    '<span class="fn">print</span>(total)',
+    'total <span class="cm">=</span> a + b',
+    'a = <span class="num">5</span>',
+    'b = <span class="num">3</span>'
+  ]);
+  wireTypedChallenge({
+    inputId:"seq1-answer", btnId:"seq1-check", resultId:"seq1-result",
+    correct:"8", challengeKey:"seq1",
+    successMsg:"Correct \u2014 a = 5, b = 3, so total = 8.",
+  });
+
+  renderReorder("seq2-widget", [
+    '<span class="fn">print</span>(<span class="str">"Result:"</span>, answer)',
+    'answer = num1 * num2',
+    'num2 = <span class="num">4</span>',
+    'num1 = <span class="num">6</span>'
+  ]);
+  wireTypedChallenge({
+    inputId:"seq2-answer", btnId:"seq2-check", resultId:"seq2-result",
+    correct:"Result: 24", challengeKey:"seq2",
+    successMsg:"Correct \u2014 6 \u00d7 4 = 24.",
+  });
+
+  document.getElementById("seq3-code").innerHTML =
+    '<span class="ln">1</span><span class="fn">print</span>(x)\n'+
+    '<span class="ln">2</span>x = <span class="num">10</span>';
+  wireMultipleChoice("seq3-widget", [
+    "It prints 10",
+    "It prints nothing and moves on",
+    "The program crashes with a NameError \u2014 x doesn't exist yet on line 1",
+    "It prints 0"
+  ], 2, "seq3-result", "seq3", "Exactly \u2014 x isn't created until line 2, so line 1 has nothing to print.");
+
+  renderReorder("seq4-widget", [
+    '<span class="fn">print</span>(perimeter)',
+    'perimeter = <span class="num">2</span> * (length + width)',
+    'width = <span class="num">3</span>',
+    'length = <span class="num">8</span>'
+  ]);
+  wireTypedChallenge({
+    inputId:"seq4-answer", btnId:"seq4-check", resultId:"seq4-result",
+    correct:"22", challengeKey:"seq4",
+    successMsg:"Correct \u2014 2 \u00d7 (8 + 3) = 22. length and width both have to be assigned before perimeter can use them."
+  });
+
+  document.getElementById("seq5-code").innerHTML =
+    'x = <span class="num">1</span>\n'+
+    '<span class="fn">print</span>(x)\n'+
+    'x = <span class="num">2</span>\n'+
+    '<span class="fn">print</span>(x)\n'+
+    '<span class="fn">print</span>(x + <span class="num">1</span>)';
+  wireTypedChallenge({
+    inputId:"seq5-answer", btnId:"seq5-check", resultId:"seq5-result",
+    correct:["1,2,3","1, 2, 3"], challengeKey:"seq5",
+    successMsg:"Correct \u2014 each print() captures whatever x is worth at that exact line."
+  });
+
+  /* ============ INIT: VARIABLES ============ */
+  document.getElementById("var1-code").innerHTML =
+    'score = <span class="num">10</span>\n'+
+    'score = score + <span class="num">5</span>\n'+
+    '<span class="fn">print</span>(score)';
+  wireTypedChallenge({inputId:"var1-answer", btnId:"var1-check", resultId:"var1-result", correct:"15", challengeKey:"var1", successMsg:"Correct \u2014 10 + 5 = 15."});
+
+  document.getElementById("var2-code").innerHTML =
+    'name = <span class="str">"Ada"</span>\n'+
+    'greeting = <span class="str">"Hello, "</span> + name\n'+
+    '<span class="fn">print</span>(greeting)';
+  wireTypedChallenge({inputId:"var2-answer", btnId:"var2-check", resultId:"var2-result", correct:"Hello, Ada", challengeKey:"var2", successMsg:"Correct \u2014 + joins two strings end to end."});
+
+  document.getElementById("var3-code").innerHTML =
+    'x = <span class="num">7</span>\n'+
+    'y = <span class="num">2</span>\n'+
+    '<span class="fn">print</span>(x // y)';
+  wireTypedChallenge({inputId:"var3-answer", btnId:"var3-check", resultId:"var3-result", correct:"3", challengeKey:"var3", successMsg:"Correct \u2014 7 \u00f7 2 = 3.5, and // throws away everything after the decimal point."});
+
+  document.getElementById("var4-code").innerHTML =
+    'x = <span class="num">7</span>\n'+
+    'y = <span class="num">2</span>\n'+
+    '<span class="fn">print</span>(x % y)';
+  wireTypedChallenge({inputId:"var4-answer", btnId:"var4-check", resultId:"var4-result", correct:"1", challengeKey:"var4", successMsg:"Correct \u2014 7 \u00f7 2 = 3 remainder 1."});
+
+  document.getElementById("var5-code").innerHTML =
+    'score = <span class="num">5</span>\n'+
+    '<span class="fn">print</span>(<span class="str">"Score: "</span> + score)';
+  wireMultipleChoice("var5-widget", [
+    "Score: 5",
+    "Score: ",
+    "The program crashes with a TypeError \u2014 you can't add a string and an int directly",
+    "Score5"
+  ], 2, "var5-result", "var5", "Right \u2014 Python won't silently convert types for you; you'd need str(score) first.");
+
+  var VAR6_ITEMS = [
+    {label:"score", valid:true},
+    {label:"2ndScore", valid:false},
+    {label:"high_score", valid:true},
+    {label:"high score", valid:false},
+    {label:"class", valid:false},
+    {label:"_temp", valid:true},
+    {label:"total$", valid:false},
+    {label:"Total", valid:true}
+  ];
+  var getVar6Assignment = renderSorter("var6-widget", VAR6_ITEMS);
+  document.getElementById("var6-check").addEventListener("click", function(){
+    var assignment = getVar6Assignment();
+    var allCorrect = VAR6_ITEMS.every(function(it){
+      var want = it.valid ? "valid" : "invalid";
+      return assignment[it.label] === want;
+    });
+    var allSorted = VAR6_ITEMS.every(function(it){ return assignment[it.label] !== null; });
+    if(!allSorted){
+      showResult("var6-result", "Sort every chip first \u2014 click a chip to cycle it into a bin.", false);
+      return;
+    }
+    if(allCorrect){
+      showResult("var6-result", "All correct! (class is a reserved Python keyword \u2014 and yes, Total and total would be two different variables.)", true);
+      markDone("var6");
+    } else {
+      showResult("var6-result", "Not quite right yet \u2014 click a chip again to move it to the other bin.", false);
+    }
+  });
+
+  document.getElementById("var7-code").innerHTML =
+    'x = <span class="num">10</span> / <span class="num">2</span>\n'+
+    '<span class="fn">print</span>(<span class="fn">type</span>(x))';
+  wireMultipleChoice("var7-widget", [
+    "<class 'int'>",
+    "<class 'float'>",
+    "<class 'str'>",
+    "This crashes with an error"
+  ], 1, "var7-result", "var7", "Correct \u2014 / always produces a float in Python, even 10 / 2 which divides evenly.");
+
+  document.getElementById("var8-code").innerHTML =
+    'x = <span class="num">5</span>\n'+
+    'y = x\n'+
+    'x = <span class="num">100</span>\n'+
+    '<span class="fn">print</span>(y)';
+  wireTypedChallenge({inputId:"var8-answer", btnId:"var8-check", resultId:"var8-result", correct:"5", challengeKey:"var8", successMsg:"Correct \u2014 y copied the value 5 before x was ever changed to 100."});
+
+  document.getElementById("var9-code").innerHTML =
+    'a = <span class="num">10</span>\n'+
+    'b = <span class="num">20</span>\n'+
+    'result = a &gt; b\n'+
+    '<span class="fn">print</span>(result)';
+  wireTypedChallenge({inputId:"var9-answer", btnId:"var9-check", resultId:"var9-result", correct:"False", challengeKey:"var9", successMsg:"Correct \u2014 10 > 20 is False, and that Boolean gets stored in result."});
+
+  document.getElementById("var10-code").innerHTML =
+    'age = <span class="str">"16"</span>\n'+
+    'age = <span class="fn">int</span>(age)\n'+
+    '<span class="fn">print</span>(age + <span class="num">4</span>)';
+  wireTypedChallenge({inputId:"var10-answer", btnId:"var10-check", resultId:"var10-result", correct:"20", challengeKey:"var10", successMsg:"Correct \u2014 int(\"16\") converts the text into the real number 16, so 16 + 4 = 20 works fine."});
+
+  document.getElementById("var11-code").innerHTML =
+    'TAX_RATE = <span class="num">0.2</span>\n'+
+    'price = <span class="num">50</span>\n'+
+    '<span class="fn">print</span>(price + price * TAX_RATE)';
+  wireTypedChallenge({inputId:"var11-answer", btnId:"var11-check", resultId:"var11-result", correct:"60.0", challengeKey:"var11", successMsg:"Correct \u2014 50 + (50 \u00d7 0.2) = 60.0. It's a float because TAX_RATE is one."});
+
+  document.getElementById("var12-code").innerHTML =
+    'x = <span class="num">2</span> ** <span class="num">5</span>\n'+
+    '<span class="fn">print</span>(x)';
+  wireTypedChallenge({inputId:"var12-answer", btnId:"var12-check", resultId:"var12-result", correct:"32", challengeKey:"var12", successMsg:"Correct \u2014 2 ** 5 means 2 to the power of 5. (If you'd written 2 ^ 5 in real Python instead, you'd silently get 7 \u2014 that's bitwise XOR, not a power.)"});
+
+  document.getElementById("var13-code").innerHTML =
+    'name = <span class="fn">input</span>(<span class="str">"What is your name? "</span>)\n'+
+    '<span class="fn">print</span>(<span class="str">"Hello, "</span> + name)';
+  wireTypedChallenge({inputId:"var13-answer", btnId:"var13-check", resultId:"var13-result", correct:"Hello, Ada", challengeKey:"var13", successMsg:"Correct \u2014 input() hands back whatever the user typed, here stored in name, then concatenated onto the greeting."});
+
+  /* ============ INIT: SELECTION ============ */
+  document.getElementById("sel1-code").innerHTML =
+    'age = <span class="num">15</span>\n'+
+    '<span class="kw">if</span> age &gt;= <span class="num">18</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Adult"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Minor"</span>)';
+  wireTypedChallenge({inputId:"sel1-answer", btnId:"sel1-check", resultId:"sel1-result", correct:"Minor", challengeKey:"sel1", successMsg:"Correct \u2014 15 is not \u2265 18."});
+
+  document.getElementById("sel2-code").innerHTML =
+    'mark = <span class="num">55</span>\n'+
+    '<span class="kw">if</span> mark &gt;= <span class="num">70</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Distinction"</span>)\n'+
+    '<span class="kw">elif</span> mark &gt;= <span class="num">50</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Pass"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Fail"</span>)';
+  wireTypedChallenge({inputId:"sel2-answer", btnId:"sel2-check", resultId:"sel2-result", correct:"Pass", challengeKey:"sel2", successMsg:"Correct \u2014 55 fails the first test but passes the second."});
+
+  document.getElementById("sel3-code").innerHTML =
+    'x = <span class="num">5</span>\n'+
+    'y = <span class="num">10</span>\n'+
+    '<span class="kw">if</span> x &gt; <span class="num">3</span> <span class="kw">and</span> y &gt; <span class="num">3</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Both big"</span>)\n'+
+    '<span class="kw">elif</span> x &gt; <span class="num">3</span> <span class="kw">or</span> y &gt; <span class="num">3</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"One big"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Neither"</span>)';
+  wireTypedChallenge({inputId:"sel3-answer", btnId:"sel3-check", resultId:"sel3-result", correct:"Both big", challengeKey:"sel3", successMsg:"Correct \u2014 both x > 3 and y > 3 are true, so the first branch fires."});
+
+  (function(){
+    var lines = [
+      'age = <span class="num">13</span>',
+      '<span class="kw">if</span> age &gt; <span class="num">13</span>:',
+      '    <span class="fn">print</span>(<span class="str">"Access granted"</span>)',
+      '<span class="kw">else</span>:',
+      '    <span class="fn">print</span>(<span class="str">"Access denied"</span>)'
+    ];
+    var codeEl = document.getElementById("sel4-code");
+    codeEl.innerHTML = lines.map(function(l, i){
+      return '<div data-idx="'+i+'" style="cursor:pointer; padding:1px 4px; border-radius:3px;"><span class="ln">'+(i+1)+'</span>'+l+'</div>';
+    }).join("");
+    var buggyIndex = 1;
+    codeEl.querySelectorAll("[data-idx]").forEach(function(lineEl){
+      lineEl.addEventListener("mouseenter", function(){ lineEl.style.background = "rgba(75,139,190,0.12)"; });
+      lineEl.addEventListener("mouseleave", function(){ if(!lineEl.classList.contains("locked")) lineEl.style.background = ""; });
+      lineEl.addEventListener("click", function(){
+        var idx = parseInt(lineEl.dataset.idx, 10);
+        if(idx === buggyIndex){
+          lineEl.style.background = "rgba(137,209,133,0.18)";
+          lineEl.classList.add("locked");
+          showResult("sel4-result", "Found it \u2014 age > 13 excludes exactly age 13 itself. It should be age >= 13.", true);
+          markDone("sel4");
+        } else {
+          lineEl.style.background = "rgba(241,76,76,0.18)";
+          setTimeout(function(){ if(!lineEl.classList.contains("locked")) lineEl.style.background = ""; }, 500);
+          showResult("sel4-result", "That line's fine \u2014 keep looking. Try age = 13 through the code by hand.", false);
+        }
+      });
+    });
+  })();
+
+  document.getElementById("sel5-code").innerHTML =
+    'age = <span class="num">20</span>\n'+
+    'has_ticket = <span class="kw">True</span>\n'+
+    '<span class="kw">if</span> age &gt;= <span class="num">18</span>:\n'+
+    '    <span class="kw">if</span> has_ticket:\n'+
+    '        <span class="fn">print</span>(<span class="str">"Entry allowed"</span>)\n'+
+    '    <span class="kw">else</span>:\n'+
+    '        <span class="fn">print</span>(<span class="str">"Buy a ticket first"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Too young"</span>)';
+  wireTypedChallenge({inputId:"sel5-answer", btnId:"sel5-check", resultId:"sel5-result", correct:"Entry allowed", challengeKey:"sel5", successMsg:"Correct \u2014 age >= 18 passes, then has_ticket is also True, so the inner if fires too."});
+
+  document.getElementById("sel6-code").innerHTML =
+    'is_raining = <span class="kw">False</span>\n'+
+    '<span class="kw">if</span> <span class="kw">not</span> is_raining:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Go outside"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"Stay in"</span>)';
+  wireTypedChallenge({inputId:"sel6-answer", btnId:"sel6-check", resultId:"sel6-result", correct:"Go outside", challengeKey:"sel6", successMsg:"Correct \u2014 is_raining is False, so not is_raining is True."});
+
+  document.getElementById("sel7-code").innerHTML =
+    'mark = <span class="num">85</span>\n'+
+    '<span class="kw">if</span> mark &gt;= <span class="num">90</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"A*"</span>)\n'+
+    '<span class="kw">elif</span> mark &gt;= <span class="num">80</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"A"</span>)\n'+
+    '<span class="kw">elif</span> mark &gt;= <span class="num">70</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"B"</span>)\n'+
+    '<span class="kw">else</span>:\n'+
+    '    <span class="fn">print</span>(<span class="str">"C"</span>)';
+  wireTypedChallenge({inputId:"sel7-answer", btnId:"sel7-check", resultId:"sel7-result", correct:"A", challengeKey:"sel7", successMsg:"Correct \u2014 85 fails the 90 test but passes the 80 test."});
+
+  (function(){
+    var lines = [
+      'is_student = <span class="kw">True</span>',
+      'age = <span class="num">20</span>',
+      '<span class="kw">if</span> is_student <span class="kw">or</span> age &lt; <span class="num">18</span>:',
+      '    <span class="fn">print</span>(<span class="str">"Discount applied"</span>)',
+      '<span class="kw">else</span>:',
+      '    <span class="fn">print</span>(<span class="str">"Full price"</span>)'
+    ];
+    var codeEl = document.getElementById("sel8-code");
+    codeEl.innerHTML = lines.map(function(l, i){
+      return '<div data-idx="'+i+'" style="cursor:pointer; padding:1px 4px; border-radius:3px;"><span class="ln">'+(i+1)+'</span>'+l+'</div>';
+    }).join("");
+    var buggyIndex = 2;
+    codeEl.querySelectorAll("[data-idx]").forEach(function(lineEl){
+      lineEl.addEventListener("mouseenter", function(){ lineEl.style.background = "rgba(75,139,190,0.12)"; });
+      lineEl.addEventListener("mouseleave", function(){ if(!lineEl.classList.contains("locked")) lineEl.style.background = ""; });
+      lineEl.addEventListener("click", function(){
+        var idx = parseInt(lineEl.dataset.idx, 10);
+        if(idx === buggyIndex){
+          lineEl.style.background = "rgba(137,209,133,0.18)";
+          lineEl.classList.add("locked");
+          showResult("sel8-result", "Found it \u2014 with a 20-year-old student, or gives a discount from is_student alone. It should be and, requiring both.", true);
+          markDone("sel8");
+        } else {
+          lineEl.style.background = "rgba(241,76,76,0.18)";
+          setTimeout(function(){ if(!lineEl.classList.contains("locked")) lineEl.style.background = ""; }, 500);
+          showResult("sel8-result", "That line's fine \u2014 trace through with is_student = True and age = 20 and see which condition should really be needed.", false);
+        }
+      });
+    });
+  })();
+
+  /* ============ INIT: ITERATION ============ */
+  document.getElementById("iter1-code").innerHTML =
+    'total = <span class="num">0</span>\n'+
+    '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):\n'+
+    '    total = total + i\n'+
+    '<span class="fn">print</span>(total)';
+  var iter1Rows = [
+    {fixed:["1"], inputs:[{key:"total", correct:1}]},
+    {fixed:["2"], inputs:[{key:"total", correct:3}]},
+    {fixed:["3"], inputs:[{key:"total", correct:6}]},
+    {fixed:["4"], inputs:[{key:"total", correct:10}]}
+  ];
+  var iter1Table = renderTraceTable("iter1-widget", ["i (given)", "total after this line runs"], iter1Rows);
+  document.getElementById("iter1-check").addEventListener("click", function(){
+    checkTraceTable(iter1Table, iter1Rows, "iter1-result", "iter1", "Perfect \u2014 the loop finishes with total = 10.");
+  });
+
+  document.getElementById("iter2-code").innerHTML =
+    '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):\n'+
+    '    <span class="fn">print</span>(i)';
+  wireTypedChallenge({inputId:"iter2-answer", btnId:"iter2-check", resultId:"iter2-result", correct:["1,2,3,4","1, 2, 3, 4"], challengeKey:"iter2", successMsg:"Correct \u2014 range(1, 5) stops just before 5."});
+
+  document.getElementById("iter3-code").innerHTML =
+    'count = <span class="num">0</span>\n'+
+    '<span class="kw">while</span> count &lt; <span class="num">5</span>:\n'+
+    '    <span class="fn">print</span>(count)\n'+
+    '    count = count + <span class="num">1</span>';
+  wireTypedChallenge({inputId:"iter3-answer", btnId:"iter3-check", resultId:"iter3-result", correct:"5", challengeKey:"iter3", successMsg:"Correct \u2014 it prints 0, 1, 2, 3, 4: five numbers."});
+
+  (function(){
+    var loops = [
+      {html:'n = <span class="num">10</span>\n<span class="kw">while</span> n &gt; <span class="num">0</span>:\n    n = n - <span class="num">1</span>', infinite:false},
+      {html:'n = <span class="num">10</span>\n<span class="kw">while</span> n &gt; <span class="num">0</span>:\n    <span class="fn">print</span>(n)', infinite:true},
+      {html:'count = <span class="num">0</span>\n<span class="kw">while</span> count != <span class="num">5</span>:\n    count = count + <span class="num">1</span>', infinite:false}
+    ];
+    var wrap = document.getElementById("iter4-widget");
+    wrap.innerHTML = "";
+    loops.forEach(function(loop, idx){
+      var block = document.createElement("div");
+      block.className = "code-block";
+      block.style.cursor = "pointer";
+      block.innerHTML = '<div style="color:var(--muted); font-size:11px; margin-bottom:6px;">LOOP '+String.fromCharCode(65+idx)+'</div>' + loop.html;
+      block.addEventListener("click", function(){
+        if(loop.infinite){
+          block.style.borderColor = "var(--success)";
+          showResult("iter4-result", "Correct \u2014 Loop " + String.fromCharCode(65+idx) + " never changes n, so n > 0 stays true forever.", true);
+          markDone("iter4");
+        } else {
+          block.style.borderColor = "var(--error)";
+          setTimeout(function(){ block.style.borderColor = ""; }, 500);
+          showResult("iter4-result", "That one finishes fine \u2014 check which loop never updates the variable in its condition.", false);
+        }
+      });
+      wrap.appendChild(block);
+    });
+  })();
+
+  document.getElementById("iter5-code").innerHTML =
+    'fruits = [<span class="str">"apple"</span>, <span class="str">"banana"</span>, <span class="str">"cherry"</span>]\n'+
+    '<span class="kw">for</span> fruit <span class="kw">in</span> fruits:\n'+
+    '    <span class="fn">print</span>(fruit)';
+  wireTypedChallenge({inputId:"iter5-answer", btnId:"iter5-check", resultId:"iter5-result", correct:["apple,banana,cherry","apple, banana, cherry"], challengeKey:"iter5", successMsg:"Correct \u2014 the loop visits each item in the list, in order, no range() needed."});
+
+  document.getElementById("iter6-code").innerHTML =
+    'product = <span class="num">1</span>\n'+
+    'n = <span class="num">1</span>\n'+
+    '<span class="kw">while</span> n &lt;= <span class="num">4</span>:\n'+
+    '    product = product * n\n'+
+    '    n = n + <span class="num">1</span>\n'+
+    '<span class="fn">print</span>(product)';
+  var iter6Rows = [
+    {fixed:["1"], inputs:[{key:"product", correct:1}]},
+    {fixed:["2"], inputs:[{key:"product", correct:2}]},
+    {fixed:["3"], inputs:[{key:"product", correct:6}]},
+    {fixed:["4"], inputs:[{key:"product", correct:24}]}
+  ];
+  var iter6Table = renderTraceTable("iter6-widget", ["n (given)", "product after this pass"], iter6Rows);
+  document.getElementById("iter6-check").addEventListener("click", function(){
+    checkTraceTable(iter6Table, iter6Rows, "iter6-result", "iter6", "Perfect \u2014 the loop finishes with product = 24 (that's 4 factorial).");
+  });
+
+  document.getElementById("iter7-code").innerHTML =
+    '<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>):\n'+
+    '    <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):\n'+
+    '        <span class="fn">print</span>(i, j)';
+  wireTypedChallenge({inputId:"iter7-answer", btnId:"iter7-check", resultId:"iter7-result", correct:"6", challengeKey:"iter7", successMsg:"Correct \u2014 the inner loop runs all 3 of its passes for each of the outer loop's 2 passes: 2 \u00d7 3 = 6."});
+
+  wireMultipleChoice("iter8-widget", [
+    "A for loop with range(10)",
+    "A while loop, checking the password each time round",
+    "A single if statement",
+    "You can't write this in Python"
+  ], 1, "iter8-result", "iter8", "Correct \u2014 this is condition-controlled, not count-controlled, so a while loop is the right tool.");
+
+  /* ============ INIT: FINAL CHALLENGE ============ */
+  document.getElementById("final-code").innerHTML =
+    'numbers = [<span class="num">3</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">9</span>, <span class="num">4</span>]\n'+
+    'total = <span class="num">0</span>\n'+
+    'count = <span class="num">0</span>\n'+
+    '<span class="kw">for</span> n <span class="kw">in</span> numbers:\n'+
+    '    <span class="kw">if</span> n &gt; <span class="num">4</span>:\n'+
+    '        total = total + n\n'+
+    '        count = count + <span class="num">1</span>\n'+
+    '<span class="fn">print</span>(<span class="str">"total:"</span>, total)\n'+
+    '<span class="kw">if</span> count &gt; <span class="num">0</span>:\n'+
+    '    average = total / count\n'+
+    '    <span class="fn">print</span>(<span class="str">"average:"</span>, average)';
+
+  (function(){
+    var finalNums = [3,7,2,9,4];
+    var finalIncluded = [false,true,false,true,false];
+    var finalTotals = [null,7,null,16,null];
+    var wrap = document.getElementById("final-trace-widget");
+    var table = document.createElement("table");
+    table.className = "trace-table";
+    var thead = "<tr><th>n</th><th>included? (click to toggle)</th><th>running total</th></tr>";
+    var tbody = "";
+    finalNums.forEach(function(n, i){
+      tbody += '<tr><td class="fixed">'+n+'</td>'+
+        '<td><button type="button" class="btn btn-secondary" data-toggle="'+i+'" style="padding:5px 10px; font-size:11.5px;">Skipped</button></td>'+
+        '<td><input type="text" data-total="'+i+'" autocomplete="off" placeholder="\u2014"></td></tr>';
+    });
+    table.innerHTML = thead + tbody;
+    wrap.innerHTML = "";
+    wrap.appendChild(table);
+
+    var includedState = finalNums.map(function(){ return false; });
+    table.querySelectorAll("[data-toggle]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = parseInt(btn.dataset.toggle, 10);
+        includedState[i] = !includedState[i];
+        btn.textContent = includedState[i] ? "Included" : "Skipped";
+        btn.className = "btn " + (includedState[i] ? "btn-primary" : "btn-secondary");
+        btn.style.padding = "5px 10px"; btn.style.fontSize = "11.5px";
+      });
+    });
+
+    document.getElementById("final-trace-check").addEventListener("click", function(){
+      var allCorrect = true;
+      finalNums.forEach(function(n, i){
+        var toggleOk = includedState[i] === finalIncluded[i];
+        if(!toggleOk) allCorrect = false;
+        var toggleBtn = table.querySelector('[data-toggle="'+i+'"]');
+        toggleBtn.style.outline = toggleOk ? "2px solid var(--success)" : "2px solid var(--error)";
+        var totalInput = table.querySelector('[data-total="'+i+'"]');
+        if(finalIncluded[i]){
+          var totalOk = normalize(totalInput.value) === String(finalTotals[i]);
+          totalInput.classList.toggle("correct", totalOk);
+          totalInput.classList.toggle("incorrect", !totalOk);
+          if(!totalOk) allCorrect = false;
+        } else {
+          totalInput.classList.remove("correct","incorrect");
+        }
+      });
+      if(allCorrect){
+        showResult("final-trace-result", "Trace complete \u2014 only 7 and 9 pass n > 4, ending with a running total of 16.", true);
+      } else {
+        showResult("final-trace-result", "Not quite \u2014 red marks need another look. Remember 4 itself does not satisfy n > 4.", false);
+      }
+    });
+  })();
+
+  // Final challenge needs BOTH boxes correct.
+  document.getElementById("final-check").addEventListener("click", function(){
+    var a1 = normalize(document.getElementById("final-answer1").value);
+    var a2 = normalize(document.getElementById("final-answer2").value);
+    var ok1 = a1 === "total: 16";
+    var ok2 = a2 === "average: 8.0" || a2 === "average: 8";
+    document.getElementById("final-answer1").classList.toggle("correct", ok1);
+    document.getElementById("final-answer1").classList.toggle("incorrect", !ok1);
+    document.getElementById("final-answer2").classList.toggle("correct", ok2);
+    document.getElementById("final-answer2").classList.toggle("incorrect", !ok2);
+    if(ok1 && ok2){
+      showResult("final-result", "CHALLENGE COMPLETE \u2014 total: 16, average: 8.0. You've traced sequencing, variables, selection, and iteration all in one program.", true);
+      markDone("final");
+    } else {
+      showResult("final-result", "Not quite yet \u2014 finish the trace table above first if you haven't, then work out what each print() line outputs.", false);
+    }
+  });
+
+  /* ============ INIT: CODE LAB (Skulpt-powered) ============ */
+  function normalizeOutput(s){
+    return (s || "")
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .map(function(line){ return line.trim(); })
+      .join("\n")
+      .replace(/\n+$/, "")
+      .trim();
+  }
+
+  function runPython(code){
+    // Returns a Promise resolving to {ok, output, error}
+    if(typeof Sk === "undefined"){
+      return Promise.resolve({ok:false, output:"", error:"ENGINE_NOT_LOADED"});
+    }
+    var outputText = "";
+    Sk.configure({
+      output: function(text){ outputText += text; },
+      read: function(x){
+        if(Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined){
+          throw "File not found: '" + x + "'";
+        }
+        return Sk.builtinFiles["files"][x];
+      },
+      __future__: Sk.python3,
+      execLimit: 8000 // milliseconds - guards against accidental infinite loops (e.g. Iteration Ch.4's bug, written here for real)
+    });
+    return Sk.misceval.asyncToPromise(function(){
+      return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(){
+      return {ok:true, output:outputText, error:null};
+    }, function(err){
+      return {ok:false, output:outputText, error: err ? err.toString() : "Unknown error"};
+    });
+  }
+
+  function wireCodeChallenge(cfg){
+    // cfg: {key, editorId, runBtnId, resetBtnId, consoleId, resultId, starterCode, check, successMsg}
+    var editor = document.getElementById(cfg.editorId);
+    var consoleEl = document.getElementById(cfg.consoleId);
+    var runBtn = document.getElementById(cfg.runBtnId);
+    var resetBtn = document.getElementById(cfg.resetBtnId);
+
+    resetBtn.addEventListener("click", function(){
+      editor.value = cfg.starterCode;
+      consoleEl.innerHTML = '<span class="placeholder">Output will appear here.</span>';
+      consoleEl.className = "code-console";
+      var resultEl = document.getElementById(cfg.resultId);
+      resultEl.textContent = "";
+      resultEl.className = "result-msg";
+    });
+
+    runBtn.addEventListener("click", function(){
+      if(typeof Sk === "undefined"){
+        document.getElementById("code-lab-warning").style.display = "block";
+        consoleEl.textContent = "Python engine not loaded yet.";
+        consoleEl.className = "code-console error";
+        return;
+      }
+      document.getElementById("code-lab-warning").style.display = "none";
+      consoleEl.textContent = "Running\u2026";
+      consoleEl.className = "code-console";
+      runBtn.disabled = true;
+      runPython(editor.value).then(function(result){
+        runBtn.disabled = false;
+        if(result.error === "ENGINE_NOT_LOADED"){
+          document.getElementById("code-lab-warning").style.display = "block";
+          consoleEl.textContent = "Python engine not loaded yet.";
+          consoleEl.className = "code-console error";
+          return;
+        }
+        if(result.ok){
+          consoleEl.textContent = result.output || "(no output \u2014 did you forget a print() statement?)";
+          consoleEl.className = "code-console";
+          var passed = cfg.check(result.output);
+          if(passed){
+            showResult(cfg.resultId, cfg.successMsg || "Correct output \u2014 challenge complete!", true);
+            markDone(cfg.key);
+          } else {
+            showResult(cfg.resultId, "Your code ran, but the output isn't quite right yet \u2014 check it against the task above.", false);
+          }
+        } else {
+          consoleEl.textContent = (result.output ? result.output + "\n" : "") + result.error;
+          consoleEl.className = "code-console error";
+          showResult(cfg.resultId, "Your code has an error \u2014 read the message in the console below and try again.", false);
+        }
+      });
+    });
+  }
+
+  wireCodeChallenge({
+    key:"code1", editorId:"code1-editor", runBtnId:"code1-run", resetBtnId:"code1-reset",
+    consoleId:"code1-console", resultId:"code1-result",
+    starterCode:"# Write your code here\n",
+    check: function(output){ return normalizeOutput(output) === "19"; },
+    successMsg:"Correct \u2014 12 + 7 = 19."
+  });
+
+  wireCodeChallenge({
+    key:"code2", editorId:"code2-editor", runBtnId:"code2-run", resetBtnId:"code2-reset",
+    consoleId:"code2-console", resultId:"code2-result",
+    starterCode:'age_text = "15"\n\n# Write your code below\n',
+    check: function(output){ return normalizeOutput(output) === "20"; },
+    successMsg:"Correct \u2014 int(\"15\") + 5 = 20."
+  });
+
+  wireCodeChallenge({
+    key:"code3", editorId:"code3-editor", runBtnId:"code3-run", resetBtnId:"code3-reset",
+    consoleId:"code3-console", resultId:"code3-result",
+    starterCode:"mark = 62\n\n# Write your code below\n",
+    check: function(output){ return normalizeOutput(output) === "Pass"; },
+    successMsg:"Correct \u2014 62 is 50 or higher, so it's a Pass."
+  });
+
+  wireCodeChallenge({
+    key:"code4", editorId:"code4-editor", runBtnId:"code4-run", resetBtnId:"code4-reset",
+    consoleId:"code4-console", resultId:"code4-result",
+    starterCode:"# Write your code here\n",
+    check: function(output){ return normalizeOutput(output) === "1\n2\n3\n4\n5"; },
+    successMsg:"Correct \u2014 range(1, 6) counts 1 through 5."
+  });
+
+  wireCodeChallenge({
+    key:"code5", editorId:"code5-editor", runBtnId:"code5-run", resetBtnId:"code5-reset",
+    consoleId:"code5-console", resultId:"code5-result",
+    starterCode:"# Write your code here\n",
+    check: function(output){ return normalizeOutput(output) === "55"; },
+    successMsg:"Correct \u2014 1 + 2 + ... + 10 = 55."
+  });
+
+  wireCodeChallenge({
+    key:"code6", editorId:"code6-editor", runBtnId:"code6-run", resetBtnId:"code6-reset",
+    consoleId:"code6-console", resultId:"code6-result",
+    starterCode:"# Write your code here\n",
+    check: function(output){ return normalizeOutput(output) === "3\n6\n9\n12\n15\n18"; },
+    successMsg:"Correct \u2014 those are exactly the multiples of 3 between 1 and 20."
+  });
+
+  /* ============ INITIAL RENDER ============ */
+  updateProgress();
+
+  (function autoRestoreOnLoad(){
+    var saved = loadFromLocalStorage();
+    if(!saved) return;
+    applyRestoredState(saved);
+    var totalDone = CHALLENGE_IDS.filter(function(id){ return state[id]; }).length;
+    if(totalDone > 0){
+      showRestoreBanner("Welcome back \u2014 restored " + totalDone + " of " + CHALLENGE_IDS.length + " challenges from your last session on this device.");
+    }
+  })();
+})();
+</script>
+</body>
+</html>
